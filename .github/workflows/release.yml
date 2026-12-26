@@ -1,0 +1,145 @@
+name: Build and publish plugin release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: plugin-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Validate, build, and create GitHub release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.19.0'
+          cache: npm
+
+      - name: Set up PHP 7.4 (minimum supported version)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          coverage: none
+
+      - name: Install ZIP utility
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes zip unzip
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Verify release tag and project versions
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          node <<'NODE'
+          const fs = require( 'node:fs' );
+          const packageJson = JSON.parse( fs.readFileSync( 'package.json', 'utf8' ) );
+          const pluginFile = fs.readFileSync( 'ps-before-after-slider.php', 'utf8' );
+          const readme = fs.readFileSync( 'readme.txt', 'utf8' );
+          const versionMatch = pluginFile.match( /^\s*\*\s*Version:\s*([^\s]+)\s*$/m );
+          const stableTagMatch = readme.match( /^Stable tag:\s*(\S+)\s*$/m );
+          const tagVersion = process.env.RELEASE_TAG.replace( /^v/, '' );
+
+          if ( ! versionMatch ) {
+            throw new Error( 'Could not read the plugin Version header.' );
+          }
+
+          if ( ! stableTagMatch ) {
+            throw new Error( 'Could not read the Stable tag from readme.txt.' );
+          }
+
+          const pluginVersion = versionMatch[ 1 ];
+          const stableTag = stableTagMatch[ 1 ];
+
+          if (
+            packageJson.version !== tagVersion ||
+            pluginVersion !== tagVersion ||
+            stableTag !== tagVersion
+          ) {
+            throw new Error(
+              `Release tag ${ process.env.RELEASE_TAG } must match package.json (${ packageJson.version }), plugin header (${ pluginVersion }), and readme Stable tag (${ stableTag }).`
+            );
+          }
+
+          console.log( `Release version verified: ${ tagVersion }` );
+          NODE
+
+      - name: Lint JavaScript
+        run: npm run lint:js
+
+      - name: Lint CSS
+        run: npm run lint:css
+
+      - name: Run JavaScript unit tests
+        run: npm test
+
+      - name: Run PHP validation tests on PHP 7.4
+        run: npm run test:php
+
+      - name: Check PHP syntax on PHP 7.4
+        run: |
+          php -l ps-before-after-slider.php
+          php -l src/render.php
+          php -l src/validate.php
+
+      - name: Set up PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Run PHP validation tests on PHP 8.4
+        run: npm run test:php
+
+      - name: Check PHP syntax on PHP 8.4
+        run: |
+          php -l ps-before-after-slider.php
+          php -l src/render.php
+          php -l src/validate.php
+
+      - name: Build production Gutenberg assets
+        run: npm run build
+
+      - name: Create WordPress installation ZIP
+        run: npm run zip
+
+      - name: Verify installation ZIP
+        run: |
+          test -s dist/ps-before-after-slider.zip
+          unzip -t dist/ps-before-after-slider.zip
+          unzip -Z1 dist/ps-before-after-slider.zip | grep -Fx 'ps-before-after-slider/ps-before-after-slider.php'
+          unzip -Z1 dist/ps-before-after-slider.zip | grep -Fx 'ps-before-after-slider/readme.txt'
+          unzip -Z1 dist/ps-before-after-slider.zip | grep -Fx 'ps-before-after-slider/LICENSE'
+          unzip -Z1 dist/ps-before-after-slider.zip | grep -Fx 'ps-before-after-slider/build/block.json'
+          unzip -Z1 dist/ps-before-after-slider.zip | grep -Fx 'ps-before-after-slider/build/index.js'
+          unzip -Z1 dist/ps-before-after-slider.zip | grep -Fx 'ps-before-after-slider/build/view.js'
+
+      - name: Generate SHA-256 checksum
+        run: sha256sum dist/ps-before-after-slider.zip > dist/ps-before-after-slider.zip.sha256
+
+      - name: Create draft GitHub Release and attach plugin ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            dist/ps-before-after-slider.zip \
+            dist/ps-before-after-slider.zip.sha256 \
+            --title "Playful Sparkle Before/After Slider ${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --draft \
+            --verify-tag
