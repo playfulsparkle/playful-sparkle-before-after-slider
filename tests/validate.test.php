@@ -20,7 +20,7 @@ $cases = array(
 );
 
 foreach ( $cases as $case ) {
-	$actual = ps_before_after_slider_clamp_number( $case[0], $case[1], $case[2], $case[3] );
+	$actual = playfulsparkle_before_after_slider_clamp_number( $case[0], $case[1], $case[2], $case[3] );
 	if ( (float) $actual !== (float) $case[4] ) {
 		$failures[] = sprintf(
 			'Expected %s, received %s',

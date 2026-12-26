@@ -18,24 +18,35 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Register the plugin language directory on WordPress versions before 6.8.
+ * Load bundled PHP translations as a fallback on WordPress 6.6 and 6.7.
  *
- * WordPress 6.8 and later use the Text Domain and Domain Path plugin headers
- * for just-in-time translation loading. This fallback keeps bundled PHP
- * translations available on WordPress 6.6 and 6.7 as well.
+ * WordPress.org language packs take precedence. WordPress 6.8 and later use
+ * the Text Domain and Domain Path headers for just-in-time loading, so this
+ * fallback is only needed on older supported versions when a standalone
+ * package includes a local MO file and no site language pack is installed.
+ *
+ * @return void
  */
-function playfulsparkle_before_after_load_textdomain() {
-	if ( version_compare( get_bloginfo( 'version' ), '6.8', '>=' ) ) {
+function playfulsparkle_before_after_load_local_textdomain() {
+	if ( version_compare( get_bloginfo( 'version' ), '6.8', '>=' ) || is_textdomain_loaded( 'ps-before-after-slider' ) ) {
 		return;
 	}
 
-	load_plugin_textdomain(
-		'ps-before-after-slider',
-		false,
-		dirname( plugin_basename( __FILE__ ) ) . '/languages'
-	);
+	$playfulsparkle_before_after_locale = preg_replace( '/[^A-Za-z0-9_-]/', '', determine_locale() );
+	$playfulsparkle_before_after_filename = 'ps-before-after-slider-' . $playfulsparkle_before_after_locale . '.mo';
+	$playfulsparkle_before_after_wp_language_file = trailingslashit( WP_LANG_DIR ) . 'plugins/' . $playfulsparkle_before_after_filename;
+
+	if ( is_readable( $playfulsparkle_before_after_wp_language_file ) ) {
+		return;
+	}
+
+	$playfulsparkle_before_after_local_language_file = plugin_dir_path( __FILE__ ) . 'languages/' . $playfulsparkle_before_after_filename;
+
+	if ( is_readable( $playfulsparkle_before_after_local_language_file ) ) {
+		load_textdomain( 'ps-before-after-slider', $playfulsparkle_before_after_local_language_file );
+	}
 }
-add_action( 'init', 'playfulsparkle_before_after_load_textdomain', 0 );
+add_action( 'init', 'playfulsparkle_before_after_load_local_textdomain', 0 );
 
 /**
  * Register the block from the compiled build directory.

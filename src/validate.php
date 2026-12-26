@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  * @param float $fallback Default for invalid input.
  * @return float
  */
-function ps_before_after_slider_clamp_number( $value, $minimum, $maximum, $fallback ) {
+function playfulsparkle_before_after_slider_clamp_number( $value, $minimum, $maximum, $fallback ) {
 	if ( ! is_int( $value ) && ! is_float( $value ) && ! ( is_string( $value ) && '' !== trim( $value ) ) ) {
 		return (float) $fallback;
 	}

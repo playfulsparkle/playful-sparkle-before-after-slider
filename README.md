@@ -39,20 +39,20 @@ The Node.js and npm requirements apply only to development. They are not require
 
 ## Block settings
 
-| Setting | Description |
-| --- | --- |
-| Before image | The first image in the comparison. |
-| After image | The second image and the image that establishes the frame dimensions. |
-| Alternative text | A single text alternative describing the comparison as a whole. |
-| Caption | Optional visible text displayed below the comparison. |
-| Image size | A registered WordPress image size or Full Size. |
-| Lazy loading | Enables or disables lazy loading for both images. |
-| Orientation | Horizontal, vertical, or diagonal. |
-| Starting position | Initial before/after split from 0% to 100%. |
-| Border radius | Frame corner radius from 0 to 100 pixels. |
-| Handle size | Handle diameter from 24 to 96 pixels. |
-| Divider width | Divider thickness from 1 to 12 pixels. |
-| Handle colours | Colours for the divider/thumb and directional icon. |
+| Setting           | Description                                                           |
+| ----------------- | --------------------------------------------------------------------- |
+| Before image      | The first image in the comparison.                                    |
+| After image       | The second image and the image that establishes the frame dimensions. |
+| Alternative text  | A single text alternative describing the comparison as a whole.       |
+| Caption           | Optional visible text displayed below the comparison.                 |
+| Image size        | A registered WordPress image size or Full Size.                       |
+| Lazy loading      | Enables or disables lazy loading for both images.                     |
+| Orientation       | Horizontal, vertical, or diagonal.                                    |
+| Starting position | Initial before/after split from 0% to 100%.                           |
+| Border radius     | Frame corner radius from 0 to 100 pixels.                             |
+| Handle size       | Handle diameter from 24 to 96 pixels.                                 |
+| Divider width     | Divider thickness from 1 to 12 pixels.                                |
+| Handle colours    | Colours for the divider/thumb and directional icon.                   |
 
 ## Visitor interaction
 

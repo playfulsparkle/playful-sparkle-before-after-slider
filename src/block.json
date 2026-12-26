@@ -7,7 +7,14 @@
 	"category": "media",
 	"icon": "image-flip-horizontal",
 	"description": "Compare two images with an accessible draggable slider.",
-	"keywords": [ "before", "after", "compare", "comparison", "slider", "image" ],
+	"keywords": [
+		"before",
+		"after",
+		"compare",
+		"comparison",
+		"slider",
+		"image"
+	],
 	"textdomain": "ps-before-after-slider",
 	"supports": {
 		"html": false,
