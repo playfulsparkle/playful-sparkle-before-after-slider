@@ -31,10 +31,10 @@ const missingFiles = requiredFiles.filter(
 );
 
 if ( missingFiles.length ) {
-	console.error(
+	process.stderr.write(
 		'Cannot create a release ZIP. Required files are missing:\n' +
 			missingFiles.map( ( entry ) => `- ${ entry }` ).join( '\n' ) +
-			'\nRun "npm run build" and restore the missing files before packaging.'
+			'\nRun "npm run build" and restore the missing files before packaging.\n'
 	);
 	process.exit( 1 );
 }
@@ -85,7 +85,9 @@ const result = spawnSync( command, args, {
 } );
 
 if ( result.error ) {
-	console.error( `Unable to create the plugin ZIP: ${ result.error.message }` );
+	process.stderr.write(
+		`Unable to create the plugin ZIP: ${ result.error.message }\n`
+	);
 	process.exit( 1 );
 }
 
@@ -94,15 +96,19 @@ if ( result.status !== 0 ) {
 }
 
 if ( ! fs.existsSync( archive ) || fs.statSync( archive ).size === 0 ) {
-	console.error( 'The release ZIP was not created or is empty.' );
+	process.stderr.write( 'The release ZIP was not created or is empty.\n' );
 	process.exit( 1 );
 }
 
 const maxSizeBytes = 10 * 1024 * 1024;
 if ( fs.statSync( archive ).size >= maxSizeBytes ) {
-	console.error( 'The release ZIP exceeds the WordPress.org 10 MB limit.' );
+	process.stderr.write(
+		'The release ZIP exceeds the WordPress.org 10 MB limit.\n'
+	);
 	process.exit( 1 );
 }
 
 fs.rmSync( staging, { recursive: true, force: true } );
-console.log( `Created ${ archive } (${ fs.statSync( archive ).size } bytes)` );
+process.stdout.write(
+	`Created ${ archive } (${ fs.statSync( archive ).size } bytes)\n`
+);

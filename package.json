@@ -22,7 +22,8 @@
 		"@wordpress/components": "^44.0.0",
 		"@wordpress/data": "^11.1.0",
 		"@wordpress/i18n": "^7.1.0",
-		"@wordpress/scripts": "^35.0.0"
+		"@wordpress/scripts": "^35.0.0",
+		"vitest": "^5.1.2"
 	},
 	"overrides": {
 		"source-map-loader": "^5.0.0"

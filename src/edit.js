@@ -330,7 +330,9 @@ export default function Edit( { attributes, setAttributes } ) {
 							setAttributes( {
 								handleColor:
 									typeof color === 'string' &&
-									/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test( color )
+									/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(
+										color
+									)
 										? color
 										: DEFAULTS.handleColor,
 							} ),
@@ -345,7 +347,9 @@ export default function Edit( { attributes, setAttributes } ) {
 							setAttributes( {
 								iconColor:
 									typeof color === 'string' &&
-									/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test( color )
+									/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(
+										color
+									)
 										? color
 										: DEFAULTS.iconColor,
 							} ),
