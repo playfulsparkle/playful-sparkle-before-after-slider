@@ -1,4 +1,3 @@
-/* global describe, test, expect */
 import { getDiagonalGeometry } from './geometry';
 
 describe( 'getDiagonalGeometry', () => {

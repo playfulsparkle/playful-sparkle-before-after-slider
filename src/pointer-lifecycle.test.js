@@ -1,4 +1,3 @@
-/* global describe, test, expect, jest */
 import { cancelPendingPointerUpdate } from './pointer-lifecycle';
 
 describe( 'cancelPendingPointerUpdate', () => {
