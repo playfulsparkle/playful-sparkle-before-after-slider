@@ -64,6 +64,10 @@ The alternative text entered in the block settings describes the comparison as a
 
 Yes. Choose Full Size in the Image Size setting. WordPress still generates the image attributes and available responsive sources for the selected attachment.
 
+= Can the block be translated? =
+
+Yes. The block uses the `ps-before-after-slider` text domain and standard WordPress translation support. WordPress.org language packs are supported automatically.
+
 == Accessibility ==
 
 The block provides keyboard interaction, slider semantics after front-end initialization, a visible focus indicator, and forced-colors styling. The comparison remains available as static imagery when JavaScript is unavailable.

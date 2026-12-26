@@ -77,6 +77,14 @@ The block uses server-side rendering through `block.json` and `render.php`. Imag
 
 The front-end interaction is written in vanilla JavaScript and is registered through the block metadata. Front-end assets are associated with the block rather than enqueued globally by the plugin. The editor uses WordPress packages supplied by the WordPress installation.
 
+## Translations
+
+The plugin uses the `ps-before-after-slider` text domain and the `/languages` directory. WordPress 6.8 and later use the plugin headers for automatic just-in-time PHP translation loading. On the minimum supported versions, WordPress 6.6 and 6.7, the plugin registers `/languages` as a fallback for bundled PHP translation files.
+
+The editor script declares `wp-i18n` as a dependency and uses the `textdomain` in `block.json`. WordPress automatically registers script translations for this block. WordPress.org language packs are loaded through the standard WordPress translation locations. For standalone packages, a matching editor translation JSON file in `/languages` is detected and registered from that directory.
+
+The included `.pot` file is a translation template, not an installed translation. A locale must have compiled PHP and JavaScript translation files before translated strings will appear in a standalone package.
+
 ## Development
 
 ### Prerequisites
