@@ -15,7 +15,7 @@
     "slider",
     "image"
   ],
-  "textdomain": "ps-before-after-slider",
+  "textdomain": "playful-sparkle-before-after-slider",
   "supports": {
     "html": false,
     "anchor": true,

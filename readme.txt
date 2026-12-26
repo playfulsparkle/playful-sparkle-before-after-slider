@@ -8,7 +8,7 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Create an interactive before-and-after image comparison block in the WordPress editor.
+Create an accessible Gutenberg block for responsive before-and-after image comparisons with horizontal, vertical, and diagonal orientations.
 
 == Description ==
 
@@ -31,7 +31,7 @@ The block is dynamically rendered by WordPress. It uses the selected Media Libra
 
 == Installation ==
 
-1. Upload the `ps-before-after-slider` plugin folder to the `/wp-content/plugins/` directory, or install the ZIP through **Plugins > Add New Plugin > Upload Plugin**.
+1. Upload the `playful-sparkle-before-after-slider` plugin folder to the `/wp-content/plugins/` directory, or install the ZIP through **Plugins > Add New Plugin > Upload Plugin**.
 2. Activate **Playful Sparkle Before/After Slider** through the **Plugins** screen.
 3. Open a post or page in the block editor.
 4. Add the **Before/After Slider** block.
@@ -67,7 +67,7 @@ Yes. Choose Full Size in the Image Size setting. WordPress still generates the i
 
 = Can the block be translated? =
 
-Yes. The block uses the `ps-before-after-slider` text domain and standard WordPress translation support. WordPress.org language packs are supported automatically.
+Yes. The block uses the `playful-sparkle-before-after-slider` text domain and standard WordPress translation support. WordPress.org language packs are supported automatically.
 
 == Accessibility ==
 
@@ -81,7 +81,7 @@ For plugin support, contact hello@playfulsparkle.com.
 
 == Source Code ==
 
-Human-readable PHP, JavaScript, and CSS source files are included in the `src` directory of the plugin package. The compiled production assets are included in `build`.
+Human-readable PHP, JavaScript, and CSS source files are included in the `src` directory of the plugin package. The compiled production assets are included in `build`. The complete development source, build tools, tests, and release workflow are maintained at https://github.com/playfulsparkle/ps-before-after-slider.
 
 == Changelog ==
 

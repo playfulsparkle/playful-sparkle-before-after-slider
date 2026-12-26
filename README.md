@@ -3,6 +3,7 @@
 A Gutenberg block for interactive before-and-after image comparisons. Visitors can reveal two images with a movable divider, while editors control the orientation, starting position, and appearance from the block sidebar.
 
 **Developer:** [Playful Sparkle](https://playfulsparkle.com/)  
+**Source repository:** [github.com/playfulsparkle/ps-before-after-slider](https://github.com/playfulsparkle/ps-before-after-slider)  
 **Support:** [hello@playfulsparkle.com](mailto:hello@playfulsparkle.com)  
 **License:** GPL-2.0-or-later  
 **Minimum requirements:** WordPress 6.6 and PHP 7.4
@@ -31,7 +32,7 @@ The Node.js and npm requirements apply only to development. They are not require
 
 ## Installation
 
-1. Upload the `ps-before-after-slider` folder to `/wp-content/plugins/`, or upload the release ZIP through **Plugins → Add New Plugin → Upload Plugin**.
+1. Upload the `playful-sparkle-before-after-slider` folder to `/wp-content/plugins/`, or upload the release ZIP through **Plugins → Add New Plugin → Upload Plugin**.
 2. Activate **Playful Sparkle Before/After Slider**.
 3. Edit a post or page and insert the **Before/After Slider** block.
 4. Select a before image and an after image.
@@ -79,7 +80,7 @@ The front-end interaction is written in vanilla JavaScript and is registered thr
 
 ## Translations
 
-The plugin uses the `ps-before-after-slider` text domain and the `/languages` directory. WordPress 6.8 and later use the plugin headers for automatic just-in-time PHP translation loading. On the minimum supported versions, WordPress 6.6 and 6.7, the plugin registers `/languages` as a fallback for bundled PHP translation files.
+The plugin uses the `playful-sparkle-before-after-slider` text domain and the `/languages` directory. WordPress 6.8 and later use the plugin headers for automatic just-in-time PHP translation loading. On the minimum supported versions, WordPress 6.6 and 6.7, the plugin loads a matching bundled MO file as a fallback when a WordPress.org language-pack file is not present.
 
 The editor script declares `wp-i18n` as a dependency and uses the `textdomain` in `block.json`. WordPress automatically registers script translations for this block. WordPress.org language packs are loaded through the standard WordPress translation locations. For standalone packages, a matching editor translation JSON file in `/languages` is detected and registered from that directory.
 
@@ -87,12 +88,14 @@ The included `.pot` file is a translation template, not an installed translation
 
 ## Development
 
+The repository linked above contains the complete source and build toolchain. The WordPress integration workflow is configured to test block registration and server rendering on WordPress 6.6 and 7.2 with `WP_DEBUG` enabled. The workflow mounts the project under the final WordPress.org slug even though the GitHub repository has a shorter name.
+
 ### Prerequisites
 
 - Node.js 22.19 or later.
 - npm 10.8 or later.
 - PHP 7.4 or later for PHP syntax checks and the validation tests.
-- A WordPress 6.6+ development site for editor and integration testing.
+- A WordPress 6.6+ development site for manual editor testing. The automated integration workflow provisions WordPress 6.6 and 7.2 through `@wordpress/env` with Docker.
 
 ### Install development dependencies
 
@@ -156,7 +159,11 @@ npm run test:php
 npm run zip
 ```
 
-Inspect the generated `dist/ps-before-after-slider.zip` and confirm that it contains the top-level `ps-before-after-slider/` directory, compiled assets, `src/validate.php`, source files, `readme.txt`, and `LICENSE`. Never distribute a package with an empty or incomplete `build/` directory.
+Inspect the generated `dist/playful-sparkle-before-after-slider.zip` and confirm that it contains the top-level `playful-sparkle-before-after-slider/` directory, compiled assets, `src/validate.php`, source files, `readme.txt`, and `LICENSE`. ZIP entries are written with forward-slash separators on every operating system. Never distribute a package with an empty or incomplete `build/` directory.
+
+## Source repository
+
+The complete development repository, including `package.json`, `package-lock.json`, build scripts, tests, and GitHub Actions workflows, is available at [github.com/playfulsparkle/ps-before-after-slider](https://github.com/playfulsparkle/ps-before-after-slider).
 
 ## Support and contributions
 

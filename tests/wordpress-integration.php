@@ -1,0 +1,176 @@
+<?php
+/**
+ * WordPress integration smoke tests for the Before/After Slider block.
+ * Run inside WordPress with WP-CLI: wp eval-file tests/wordpress-integration.php.
+ *
+ * @package playful-sparkle-before-after-slider
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	fwrite( STDERR, "WordPress is not loaded.\n" );
+	exit( 1 );
+}
+
+$playfulsparkle_before_after_failures = array();
+$playfulsparkle_before_after_assert  = static function ( $condition, $message ) use ( &$playfulsparkle_before_after_failures ) {
+	if ( ! $condition ) {
+		$playfulsparkle_before_after_failures[] = $message;
+	}
+};
+
+$playfulsparkle_before_after_block_name = 'playfulsparkle/before-after-slider';
+$playfulsparkle_before_after_block      = WP_Block_Type_Registry::get_instance()->get_registered( $playfulsparkle_before_after_block_name );
+
+$playfulsparkle_before_after_assert(
+	$playfulsparkle_before_after_block instanceof WP_Block_Type,
+	'Block type is registered.'
+);
+
+if ( $playfulsparkle_before_after_block instanceof WP_Block_Type ) {
+	$playfulsparkle_before_after_assert(
+		is_callable( $playfulsparkle_before_after_block->render_callback ),
+		'Server-side render callback is registered.'
+	);
+	$playfulsparkle_before_after_assert(
+		! empty( $playfulsparkle_before_after_block->editor_script_handles ),
+		'Editor script is registered.'
+	);
+	$playfulsparkle_before_after_assert(
+		! empty( $playfulsparkle_before_after_block->view_script_handles ),
+		'Front-end view script is registered.'
+	);
+	$playfulsparkle_before_after_assert(
+		! empty( $playfulsparkle_before_after_block->style_handles ),
+		'Front-end stylesheet is registered.'
+	);
+}
+
+$playfulsparkle_before_after_empty_output = render_block(
+	array(
+		'blockName'    => $playfulsparkle_before_after_block_name,
+		'attrs'        => array(
+			'beforeId' => 0,
+			'afterId'  => 0,
+		),
+		'innerBlocks' => array(),
+		'innerHTML'   => '',
+		'innerContent' => array(),
+	)
+);
+
+$playfulsparkle_before_after_assert(
+	'' === trim( $playfulsparkle_before_after_empty_output ),
+	'Block renders no markup when the two required images are missing.'
+);
+
+require_once ABSPATH . 'wp-admin/includes/image.php';
+
+$playfulsparkle_before_after_uploads = wp_upload_dir();
+$playfulsparkle_before_after_test_dir = trailingslashit( $playfulsparkle_before_after_uploads['basedir'] ) . 'psba-integration-tests';
+wp_mkdir_p( $playfulsparkle_before_after_test_dir );
+
+$playfulsparkle_before_after_fixture = __DIR__ . '/fixtures/comparison-fixture.png';
+$playfulsparkle_before_after_ids     = array();
+
+foreach ( array( 'before', 'after' ) as $playfulsparkle_before_after_label ) {
+	$playfulsparkle_before_after_file = trailingslashit( $playfulsparkle_before_after_test_dir ) . $playfulsparkle_before_after_label . '.png';
+
+	if ( ! copy( $playfulsparkle_before_after_fixture, $playfulsparkle_before_after_file ) ) {
+		$playfulsparkle_before_after_failures[] = 'Could not copy the image fixture for ' . $playfulsparkle_before_after_label . '.';
+		continue;
+	}
+
+	$playfulsparkle_before_after_attachment_id = wp_insert_attachment(
+		array(
+			'post_mime_type' => 'image/png',
+			'post_title'     => 'Before/After integration ' . $playfulsparkle_before_after_label,
+			'post_status'    => 'inherit',
+		),
+		$playfulsparkle_before_after_file,
+		0,
+		true
+	);
+
+	if ( is_wp_error( $playfulsparkle_before_after_attachment_id ) ) {
+		$playfulsparkle_before_after_failures[] = 'Could not create the ' . $playfulsparkle_before_after_label . ' image attachment.';
+		continue;
+	}
+
+	$playfulsparkle_before_after_metadata = wp_generate_attachment_metadata( $playfulsparkle_before_after_attachment_id, $playfulsparkle_before_after_file );
+	wp_update_attachment_metadata( $playfulsparkle_before_after_attachment_id, $playfulsparkle_before_after_metadata );
+	$playfulsparkle_before_after_ids[] = (int) $playfulsparkle_before_after_attachment_id;
+}
+
+if ( 2 === count( $playfulsparkle_before_after_ids ) ) {
+	$playfulsparkle_before_after_output = render_block(
+		array(
+			'blockName'     => $playfulsparkle_before_after_block_name,
+			'attrs'         => array(
+				'beforeId'     => $playfulsparkle_before_after_ids[0],
+				'afterId'      => $playfulsparkle_before_after_ids[1],
+				'alt'          => 'A test description of the image comparison.',
+				'caption'      => 'Integration test caption.',
+				'sizeSlug'     => 'full',
+				'lazyLoad'     => true,
+				'orientation'  => 'diagonal',
+				'position'     => 35,
+				'borderRadius' => 8,
+				'thumbSize'    => 44,
+				'dividerWidth' => 3,
+				'handleColor'  => '#ffffff',
+				'iconColor'    => '#1e1e1e',
+			),
+			'innerBlocks'  => array(),
+			'innerHTML'    => '',
+			'innerContent' => array(),
+		)
+	);
+
+	$playfulsparkle_before_after_assert(
+		false !== strpos( $playfulsparkle_before_after_output, 'data-orientation="diagonal"' ),
+		'Diagonal orientation is rendered.'
+	);
+	$playfulsparkle_before_after_assert(
+		2 === substr_count( $playfulsparkle_before_after_output, '<img ' ),
+		'Both image elements are rendered.'
+	);
+	$playfulsparkle_before_after_assert(
+		false !== strpos( $playfulsparkle_before_after_output, 'alt="A test description of the image comparison."' ),
+		'Comparison alternative text is escaped and rendered.'
+	);
+	$playfulsparkle_before_after_assert(
+		false !== strpos( $playfulsparkle_before_after_output, 'alt=""' ),
+		'The decorative before image has an empty alternative text.'
+	);
+	$playfulsparkle_before_after_assert(
+		false !== strpos( $playfulsparkle_before_after_output, 'srcset=' ),
+		'Responsive image source sets are generated by WordPress.'
+	);
+	$playfulsparkle_before_after_assert(
+		false !== strpos( $playfulsparkle_before_after_output, 'Integration test caption.' ),
+		'The optional caption is rendered.'
+	);
+}
+
+foreach ( $playfulsparkle_before_after_ids as $playfulsparkle_before_after_id ) {
+	wp_delete_attachment( $playfulsparkle_before_after_id, true );
+}
+
+if ( is_dir( $playfulsparkle_before_after_test_dir ) ) {
+	$playfulsparkle_before_after_remaining_files = glob( trailingslashit( $playfulsparkle_before_after_test_dir ) . '*' );
+	if ( is_array( $playfulsparkle_before_after_remaining_files ) ) {
+		foreach ( $playfulsparkle_before_after_remaining_files as $playfulsparkle_before_after_remaining_file ) {
+			if ( is_file( $playfulsparkle_before_after_remaining_file ) ) {
+				unlink( $playfulsparkle_before_after_remaining_file );
+			}
+		}
+	}
+	rmdir( $playfulsparkle_before_after_test_dir );
+}
+
+if ( $playfulsparkle_before_after_failures ) {
+	fwrite( STDERR, implode( PHP_EOL, $playfulsparkle_before_after_failures ) . PHP_EOL );
+	exit( 1 );
+}
+
+echo "WordPress integration checks passed.\n";

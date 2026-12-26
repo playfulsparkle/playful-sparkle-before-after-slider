@@ -6,229 +6,229 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Last-Translator: Playful Sparkle <hello@playfulsparkle.com>\n"
 "Language-Team: Playful Sparkle <hello@playfulsparkle.com>\n"
-"Language: sk_SK\n"
-"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+"Language: de_DE\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-26 16:49+0100\n"
+"PO-Revision-Date: 2026-12-26 16:50+0100\n"
 "POT-Creation-Date: 2026-12-26 13:10+0000\n"
 "Project-Id-Version: Playful Sparkle Before/After Slider 1.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ps-before-after-slider\n"
-"X-Domain: ps-before-after-slider\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/playful-sparkle-before-after-slider\n"
+"X-Domain: playful-sparkle-before-after-slider\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: ps-before-after-slider.php:3
+#: playful-sparkle-before-after-slider.php:3
 msgid "Playful Sparkle Before/After Slider"
-msgstr "Playful Sparkle – Posuvník pred/po"
+msgstr "Playful Sparkle Vorher-Nachher-Schieberegler"
 
 #. Description of the plugin
-#: ps-before-after-slider.php:4
+#: playful-sparkle-before-after-slider.php:4
 msgid "An accessible before/after image comparison block with mouse, touch, pen and keyboard controls."
-msgstr "Prístupný blok na porovnávanie obrázkov pred a po s podporou ovládania myšou, dotykom, perom aj klávesnicou."
+msgstr "Ein barrierefreier Block zum Vergleichen von Vorher-Nachher-Bildern mit Maus-, Touch-, Stift- und Tastatursteuerung."
 
 #. Author of the plugin
-#: ps-before-after-slider.php:8
+#: playful-sparkle-before-after-slider.php:8
 msgid "Playful Sparkle"
 msgstr "Playful Sparkle"
 
 #. Author URI of the plugin
-#: ps-before-after-slider.php:9
+#: playful-sparkle-before-after-slider.php:9
 msgid "https://playfulsparkle.com/"
 msgstr "https://playfulsparkle.com/"
 
 #: src/render.php:167
 msgid "Image comparison slider"
-msgstr "Posuvník na porovnanie obrázkov"
+msgstr "Vorher-Nachher-Schieberegler"
 
 #. translators: {before} and {after} are replaced with percentages; keep them unchanged.
 #: src/render.php:169
 msgid "Showing {before}% before, {after}% after"
-msgstr "Zobrazenie: {before} % pred a {after} % po"
+msgstr "Anzeige: vorher {before} %, nachher {after} %"
 
 #: src/edit.js:117
 msgid "Full Size"
-msgstr "Plná veľkosť"
+msgstr "Volle Größe"
 
 #: src/edit.js:128
 msgid "Before image"
-msgstr "Obrázok pred zmenou"
+msgstr "Vorher-Bild"
 
 #: src/edit.js:129
 msgid "Select before image"
-msgstr "Vybrať obrázok pred zmenou"
+msgstr "Vorher-Bild auswählen"
 
 #: src/edit.js:133
 msgid "Replace before image"
-msgstr "Nahradiť obrázok pred zmenou"
+msgstr "Vorher-Bild ersetzen"
 
 #: src/edit.js:137
 msgid "Remove before image"
-msgstr "Odstrániť obrázok pred zmenou"
+msgstr "Vorher-Bild entfernen"
 
 #: src/edit.js:152
 msgid "After image"
-msgstr "Obrázok po zmene"
+msgstr "Nachher-Bild"
 
 #: src/edit.js:153
 msgid "Select after image"
-msgstr "Vybrať obrázok po zmene"
+msgstr "Nachher-Bild auswählen"
 
 #: src/edit.js:154
 msgid "Replace after image"
-msgstr "Nahradiť obrázok po zmene"
+msgstr "Nachher-Bild ersetzen"
 
 #: src/edit.js:158
 msgid "Remove after image"
-msgstr "Odstrániť obrázok po zmene"
+msgstr "Nachher-Bild entfernen"
 
 #: src/edit.js:171
 msgid "Images"
-msgstr "Obrázky"
+msgstr "Bilder"
 
 #: src/edit.js:177
 msgid "Image size"
-msgstr "Veľkosť obrázkov"
+msgstr "Bildgröße"
 
 #: src/edit.js:183
 msgid "Both images are served responsively at this size."
-msgstr "Oba obrázky sa pri tejto veľkosti zobrazujú responzívne."
+msgstr "Beide Bilder werden in dieser Größe responsiv ausgeliefert."
 
 #: src/edit.js:189
 msgid "Lazy load images"
-msgstr "Odložené načítavanie obrázkov"
+msgstr "Bilder verzögert laden"
 
 #: src/edit.js:196
 msgid "Both images load when they get close to the viewport."
-msgstr "Oba obrázky sa načítajú, keď sa priblížia k oblasti zobrazenia."
+msgstr "Beide Bilder werden geladen, sobald sie in die Nähe des sichtbaren Bereichs kommen."
 
 #: src/edit.js:200
 msgid "Both images load immediately. Use this for a slider at the top of the page."
-msgstr "Oba obrázky sa načítajú okamžite. Túto možnosť použite, ak je posuvník v hornej časti stránky."
+msgstr "Beide Bilder werden sofort geladen. Verwenden Sie diese Einstellung für einen Schieberegler im oberen Seitenbereich."
 
 #: src/edit.js:209
 msgid "Description"
-msgstr "Popis"
+msgstr "Beschreibung"
 
 #: src/edit.js:213
 msgid "Alt text"
-msgstr "Alternatívny text"
+msgstr "Alternativtext"
 
 #: src/edit.js:217
 msgid "One description for the whole comparison. Describe what the before and after images show. Leave empty only if the image is purely decorative."
-msgstr "Jeden popis pre celé porovnanie. Opíšte, čo zobrazujú obrázky pred zmenou a po nej. Pole nechajte prázdne iba vtedy, ak majú obrázky výlučne dekoratívnu funkciu."
+msgstr "Eine Beschreibung für den gesamten Bildvergleich. Beschreiben Sie, was die Vorher- und Nachher-Bilder zeigen. Lassen Sie das Feld nur dann leer, wenn die Bilder rein dekorativ sind."
 
 #: src/edit.js:223
 msgid "Caption"
-msgstr "Titulok"
+msgstr "Bildunterschrift"
 
 #: src/edit.js:229
 msgid "Shown below the slider as a figure caption."
-msgstr "Zobrazí sa pod posuvníkom ako titulok obrázka."
+msgstr "Wird unter dem Schieberegler als Bildunterschrift angezeigt."
 
 #: src/edit.js:237
 msgid "Slider settings"
-msgstr "Nastavenia posuvníka"
+msgstr "Schieberegler-Einstellungen"
 
 #: src/edit.js:241
 msgid "Orientation"
-msgstr "Orientácia"
+msgstr "Ausrichtung"
 
 #: src/edit.js:246
 msgid "Horizontal"
-msgstr "Vodorovná"
+msgstr "Horizontal"
 
 #: src/edit.js:250
 msgid "Vertical"
-msgstr "Zvislá"
+msgstr "Vertikal"
 
 #: src/edit.js:254
 msgid "Diagonal"
-msgstr "Diagonálna"
+msgstr "Diagonal"
 
 #: src/edit.js:260
 msgid "Choose the direction the divider moves when dragged."
-msgstr "Vyberte smer, ktorým sa bude deliaca čiara pohybovať pri ťahaní."
+msgstr "Legen Sie fest, in welche Richtung sich die Trennlinie beim Ziehen bewegt."
 
 #: src/edit.js:266
 msgid "Starting position (%)"
-msgstr "Počiatočná poloha (%)"
+msgstr "Startposition (%)"
 
 #: src/edit.js:270
 msgid "How much of the before image is visible on load."
-msgstr "Určuje, aká časť obrázka pred zmenou bude viditeľná po načítaní."
+msgstr "Welcher Anteil des Vorher-Bildes beim Laden sichtbar ist."
 
 #: src/edit.js:282
 msgid "Border radius (px)"
-msgstr "Zaoblenie rohov (px)"
+msgstr "Eckenradius (px)"
 
 #: src/edit.js:294
 msgid "Drag thumb size (px)"
-msgstr "Veľkosť úchytu posuvníka (px)"
+msgstr "Griffgröße (px)"
 
 #: src/edit.js:298
 msgid "44 px or larger is recommended for touch screens."
-msgstr "Pre dotykové obrazovky sa odporúča veľkosť aspoň 44 px."
+msgstr "Für Touchscreens wird eine Griffgröße von mindestens 44 px empfohlen."
 
 #: src/edit.js:310
 msgid "Divider width (px)"
-msgstr "Šírka deliacej čiary (px)"
+msgstr "Breite der Trennlinie (px)"
 
 #: src/edit.js:324
 msgid "Handle colors"
-msgstr "Farby úchytu"
+msgstr "Farben des Griffs"
 
 #: src/edit.js:339
 msgid "Divider and thumb"
-msgstr "Deliaca čiara a úchyt"
+msgstr "Trennlinie und Griff"
 
 #: src/edit.js:356
 msgid "Arrow icon"
-msgstr "Ikona šípky"
+msgstr "Pfeilsymbol"
 
 #: src/edit.js:372
 msgid "Before/After Slider"
-msgstr "Posuvník pred/po"
+msgstr "Vorher-Nachher-Schieberegler"
 
 #: src/edit.js:376
 msgid "Choose a before image and an after image. You can change everything else in the block sidebar."
-msgstr "Vyberte obrázok pred zmenou a obrázok po nej. Všetko ostatné môžete upraviť v bočnom paneli bloku."
+msgstr "Wählen Sie ein Vorher- und ein Nachher-Bild aus. Alle weiteren Einstellungen können Sie in der Seitenleiste des Blocks ändern."
 
 #: src/block.json
 msgctxt "block title"
 msgid "Before/After Slider"
-msgstr "Posuvník pred/po"
+msgstr "Vorher-Nachher-Schieberegler"
 
 #: src/block.json
 msgctxt "block description"
 msgid "Compare two images with an accessible draggable slider."
-msgstr "Porovnajte dva obrázky pomocou prístupného posuvníka, ktorý môžete ovládať ťahaním."
+msgstr "Vergleichen Sie zwei Bilder mit einem barrierefrei bedienbaren Schieberegler."
 
 #: src/block.json
 msgctxt "block keyword"
 msgid "before"
-msgstr "pred"
+msgstr "vorher"
 
 #: src/block.json
 msgctxt "block keyword"
 msgid "after"
-msgstr "po"
+msgstr "nachher"
 
 #: src/block.json
 msgctxt "block keyword"
 msgid "compare"
-msgstr "porovnať"
+msgstr "vergleichen"
 
 #: src/block.json
 msgctxt "block keyword"
 msgid "comparison"
-msgstr "porovnanie"
+msgstr "Bildvergleich"
 
 #: src/block.json
 msgctxt "block keyword"
 msgid "slider"
-msgstr "posuvník"
+msgstr "Schieberegler"
 
 #: src/block.json
 msgctxt "block keyword"
 msgid "image"
-msgstr "obrázok"
+msgstr "Bild"

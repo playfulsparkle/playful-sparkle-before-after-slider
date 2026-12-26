@@ -2,7 +2,7 @@
 /**
  * Validation helpers for block attributes.
  *
- * @package ps-before-after-slider
+ * @package playful-sparkle-before-after-slider
  */
 
 defined( 'ABSPATH' ) || exit;

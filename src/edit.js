@@ -114,7 +114,10 @@ export default function Edit( { attributes, setAttributes } ) {
 			value: slug,
 			label: name,
 		} ) ),
-		{ value: 'full', label: __( 'Full Size', 'ps-before-after-slider' ) },
+		{
+			value: 'full',
+			label: __( 'Full Size', 'playful-sparkle-before-after-slider' ),
+		},
 	];
 
 	// RangeControl passes undefined when reset; fall back to the default.
@@ -125,18 +128,21 @@ export default function Edit( { attributes, setAttributes } ) {
 
 	const beforePicker = (
 		<ImagePicker
-			label={ __( 'Before image', 'ps-before-after-slider' ) }
+			label={ __(
+				'Before image',
+				'playful-sparkle-before-after-slider'
+			) }
 			selectLabel={ __(
 				'Select before image',
-				'ps-before-after-slider'
+				'playful-sparkle-before-after-slider'
 			) }
 			replaceLabel={ __(
 				'Replace before image',
-				'ps-before-after-slider'
+				'playful-sparkle-before-after-slider'
 			) }
 			removeLabel={ __(
 				'Remove before image',
-				'ps-before-after-slider'
+				'playful-sparkle-before-after-slider'
 			) }
 			id={ beforeId }
 			url={ beforeUrl }
@@ -149,13 +155,19 @@ export default function Edit( { attributes, setAttributes } ) {
 
 	const afterPicker = (
 		<ImagePicker
-			label={ __( 'After image', 'ps-before-after-slider' ) }
-			selectLabel={ __( 'Select after image', 'ps-before-after-slider' ) }
+			label={ __( 'After image', 'playful-sparkle-before-after-slider' ) }
+			selectLabel={ __(
+				'Select after image',
+				'playful-sparkle-before-after-slider'
+			) }
 			replaceLabel={ __(
 				'Replace after image',
-				'ps-before-after-slider'
+				'playful-sparkle-before-after-slider'
 			) }
-			removeLabel={ __( 'Remove after image', 'ps-before-after-slider' ) }
+			removeLabel={ __(
+				'Remove after image',
+				'playful-sparkle-before-after-slider'
+			) }
 			id={ afterId }
 			url={ afterUrl }
 			onSelect={ ( { id, url } ) =>
@@ -168,13 +180,16 @@ export default function Edit( { attributes, setAttributes } ) {
 	const inspector = (
 		<InspectorControls>
 			<PanelBody
-				title={ __( 'Images', 'ps-before-after-slider' ) }
+				title={ __( 'Images', 'playful-sparkle-before-after-slider' ) }
 				initialOpen
 			>
 				{ beforePicker }
 				{ afterPicker }
 				<SelectControl
-					label={ __( 'Image size', 'ps-before-after-slider' ) }
+					label={ __(
+						'Image size',
+						'playful-sparkle-before-after-slider'
+					) }
 					value={ sizeSlug }
 					options={ sizeOptions }
 					onChange={ ( value ) =>
@@ -182,11 +197,14 @@ export default function Edit( { attributes, setAttributes } ) {
 					}
 					help={ __(
 						'Both images are served responsively at this size.',
-						'ps-before-after-slider'
+						'playful-sparkle-before-after-slider'
 					) }
 				/>
 				<ToggleControl
-					label={ __( 'Lazy load images', 'ps-before-after-slider' ) }
+					label={ __(
+						'Lazy load images',
+						'playful-sparkle-before-after-slider'
+					) }
 					checked={ lazyLoad }
 					onChange={ ( value ) =>
 						setAttributes( { lazyLoad: value } )
@@ -195,32 +213,41 @@ export default function Edit( { attributes, setAttributes } ) {
 						lazyLoad
 							? __(
 									'Both images load when they get close to the viewport.',
-									'ps-before-after-slider'
+									'playful-sparkle-before-after-slider'
 								)
 							: __(
 									'Both images load immediately. Use this for a slider at the top of the page.',
-									'ps-before-after-slider'
+									'playful-sparkle-before-after-slider'
 								)
 					}
 				/>
 			</PanelBody>
 
 			<PanelBody
-				title={ __( 'Description', 'ps-before-after-slider' ) }
+				title={ __(
+					'Description',
+					'playful-sparkle-before-after-slider'
+				) }
 				initialOpen
 			>
 				<TextareaControl
-					label={ __( 'Alt text', 'ps-before-after-slider' ) }
+					label={ __(
+						'Alt text',
+						'playful-sparkle-before-after-slider'
+					) }
 					value={ alt }
 					rows={ 3 }
 					onChange={ ( value ) => setAttributes( { alt: value } ) }
 					help={ __(
 						'One description for the whole comparison. Describe what the before and after images show. Leave empty only if the image is purely decorative.',
-						'ps-before-after-slider'
+						'playful-sparkle-before-after-slider'
 					) }
 				/>
 				<TextareaControl
-					label={ __( 'Caption', 'ps-before-after-slider' ) }
+					label={ __(
+						'Caption',
+						'playful-sparkle-before-after-slider'
+					) }
 					value={ caption }
 					rows={ 2 }
 					onChange={ ( value ) =>
@@ -228,30 +255,45 @@ export default function Edit( { attributes, setAttributes } ) {
 					}
 					help={ __(
 						'Shown below the slider as a figure caption.',
-						'ps-before-after-slider'
+						'playful-sparkle-before-after-slider'
 					) }
 				/>
 			</PanelBody>
 
 			<PanelBody
-				title={ __( 'Slider settings', 'ps-before-after-slider' ) }
+				title={ __(
+					'Slider settings',
+					'playful-sparkle-before-after-slider'
+				) }
 				initialOpen
 			>
 				<SelectControl
-					label={ __( 'Orientation', 'ps-before-after-slider' ) }
+					label={ __(
+						'Orientation',
+						'playful-sparkle-before-after-slider'
+					) }
 					value={ orientation }
 					options={ [
 						{
 							value: 'horizontal',
-							label: __( 'Horizontal', 'ps-before-after-slider' ),
+							label: __(
+								'Horizontal',
+								'playful-sparkle-before-after-slider'
+							),
 						},
 						{
 							value: 'vertical',
-							label: __( 'Vertical', 'ps-before-after-slider' ),
+							label: __(
+								'Vertical',
+								'playful-sparkle-before-after-slider'
+							),
 						},
 						{
 							value: 'diagonal',
-							label: __( 'Diagonal', 'ps-before-after-slider' ),
+							label: __(
+								'Diagonal',
+								'playful-sparkle-before-after-slider'
+							),
 						},
 					] }
 					onChange={ ( value ) =>
@@ -259,17 +301,17 @@ export default function Edit( { attributes, setAttributes } ) {
 					}
 					help={ __(
 						'Choose the direction the divider moves when dragged.',
-						'ps-before-after-slider'
+						'playful-sparkle-before-after-slider'
 					) }
 				/>
 				<RangeControl
 					label={ __(
 						'Starting position (%)',
-						'ps-before-after-slider'
+						'playful-sparkle-before-after-slider'
 					) }
 					help={ __(
 						'How much of the before image is visible on load.',
-						'ps-before-after-slider'
+						'playful-sparkle-before-after-slider'
 					) }
 					value={ position }
 					min={ 0 }
@@ -281,7 +323,7 @@ export default function Edit( { attributes, setAttributes } ) {
 				<RangeControl
 					label={ __(
 						'Border radius (px)',
-						'ps-before-after-slider'
+						'playful-sparkle-before-after-slider'
 					) }
 					value={ borderRadius }
 					min={ 0 }
@@ -293,11 +335,11 @@ export default function Edit( { attributes, setAttributes } ) {
 				<RangeControl
 					label={ __(
 						'Drag thumb size (px)',
-						'ps-before-after-slider'
+						'playful-sparkle-before-after-slider'
 					) }
 					help={ __(
 						'44 px or larger is recommended for touch screens.',
-						'ps-before-after-slider'
+						'playful-sparkle-before-after-slider'
 					) }
 					value={ thumbSize }
 					min={ 24 }
@@ -309,7 +351,7 @@ export default function Edit( { attributes, setAttributes } ) {
 				<RangeControl
 					label={ __(
 						'Divider width (px)',
-						'ps-before-after-slider'
+						'playful-sparkle-before-after-slider'
 					) }
 					value={ dividerWidth }
 					min={ 1 }
@@ -321,7 +363,10 @@ export default function Edit( { attributes, setAttributes } ) {
 			</PanelBody>
 
 			<PanelColorSettings
-				title={ __( 'Handle colors', 'ps-before-after-slider' ) }
+				title={ __(
+					'Handle colors',
+					'playful-sparkle-before-after-slider'
+				) }
 				initialOpen={ false }
 				colorSettings={ [
 					{
@@ -338,7 +383,7 @@ export default function Edit( { attributes, setAttributes } ) {
 							} ),
 						label: __(
 							'Divider and thumb',
-							'ps-before-after-slider'
+							'playful-sparkle-before-after-slider'
 						),
 					},
 					{
@@ -353,7 +398,10 @@ export default function Edit( { attributes, setAttributes } ) {
 										? color
 										: DEFAULTS.iconColor,
 							} ),
-						label: __( 'Arrow icon', 'ps-before-after-slider' ),
+						label: __(
+							'Arrow icon',
+							'playful-sparkle-before-after-slider'
+						),
 					},
 				] }
 			/>
@@ -371,11 +419,11 @@ export default function Edit( { attributes, setAttributes } ) {
 						icon="image-flip-horizontal"
 						label={ __(
 							'Before/After Slider',
-							'ps-before-after-slider'
+							'playful-sparkle-before-after-slider'
 						) }
 						instructions={ __(
 							'Choose a before image and an after image. You can change everything else in the block sidebar.',
-							'ps-before-after-slider'
+							'playful-sparkle-before-after-slider'
 						) }
 					>
 						{ beforePicker }

@@ -49,8 +49,15 @@ jobs:
           node <<'NODE'
           const fs = require( 'node:fs' );
           const packageJson = JSON.parse( fs.readFileSync( 'package.json', 'utf8' ) );
-          const pluginFile = fs.readFileSync( 'ps-before-after-slider.php', 'utf8' );
+          const pluginFile = fs.readFileSync( 'playful-sparkle-before-after-slider.php', 'utf8' );
           const readme = fs.readFileSync( 'readme.txt', 'utf8' );
+          const expectedSlug = 'playful-sparkle-before-after-slider';
+          const textDomainMatch = pluginFile.match( /^\s*\*\s*Text Domain:\s*(\S+)\s*$/m );
+          const blockMetadata = JSON.parse( fs.readFileSync( 'src/block.json', 'utf8' ) );
+
+          if ( ! textDomainMatch || textDomainMatch[ 1 ] !== expectedSlug || blockMetadata.textdomain !== expectedSlug ) {
+            throw new Error( 'Plugin header and block.json text domains must match the WordPress.org slug.' );
+          }
           const versionMatch = pluginFile.match( /^\s*\*\s*Version:\s*([^\s]+)\s*$/m );
           const stableTagMatch = readme.match( /^Stable tag:\s*(\S+)\s*$/m );
           const tagVersion = process.env.RELEASE_TAG.replace( /^v/, '' );
@@ -93,7 +100,7 @@ jobs:
 
       - name: Check PHP syntax on PHP 7.4
         run: |
-          php -l ps-before-after-slider.php
+          php -l playful-sparkle-before-after-slider.php
           php -l src/render.php
           php -l src/validate.php
 
@@ -108,7 +115,7 @@ jobs:
 
       - name: Check PHP syntax on PHP 8.4
         run: |
-          php -l ps-before-after-slider.php
+          php -l playful-sparkle-before-after-slider.php
           php -l src/render.php
           php -l src/validate.php
 
@@ -120,25 +127,26 @@ jobs:
 
       - name: Verify installation ZIP
         run: |
-          test -s dist/ps-before-after-slider.zip
-          unzip -t dist/ps-before-after-slider.zip
-          unzip -Z1 dist/ps-before-after-slider.zip | grep -Fx 'ps-before-after-slider/ps-before-after-slider.php'
-          unzip -Z1 dist/ps-before-after-slider.zip | grep -Fx 'ps-before-after-slider/readme.txt'
-          unzip -Z1 dist/ps-before-after-slider.zip | grep -Fx 'ps-before-after-slider/LICENSE'
-          unzip -Z1 dist/ps-before-after-slider.zip | grep -Fx 'ps-before-after-slider/build/block.json'
-          unzip -Z1 dist/ps-before-after-slider.zip | grep -Fx 'ps-before-after-slider/build/index.js'
-          unzip -Z1 dist/ps-before-after-slider.zip | grep -Fx 'ps-before-after-slider/build/view.js'
+          test -s dist/playful-sparkle-before-after-slider.zip
+          unzip -t dist/playful-sparkle-before-after-slider.zip
+          unzip -Z1 dist/playful-sparkle-before-after-slider.zip | grep -Fx 'playful-sparkle-before-after-slider/playful-sparkle-before-after-slider.php'
+          unzip -Z1 dist/playful-sparkle-before-after-slider.zip | grep -Fx 'playful-sparkle-before-after-slider/readme.txt'
+          unzip -Z1 dist/playful-sparkle-before-after-slider.zip | grep -Fx 'playful-sparkle-before-after-slider/LICENSE'
+          unzip -Z1 dist/playful-sparkle-before-after-slider.zip | grep -Fx 'playful-sparkle-before-after-slider/build/block.json'
+          unzip -Z1 dist/playful-sparkle-before-after-slider.zip | grep -Fx 'playful-sparkle-before-after-slider/build/index.js'
+          unzip -Z1 dist/playful-sparkle-before-after-slider.zip | grep -Fx 'playful-sparkle-before-after-slider/build/view.js'
+          if unzip -Z1 dist/playful-sparkle-before-after-slider.zip | grep -F '\'; then echo 'ZIP contains Windows backslash paths.'; exit 1; fi
 
       - name: Generate SHA-256 checksum
-        run: sha256sum dist/ps-before-after-slider.zip > dist/ps-before-after-slider.zip.sha256
+        run: sha256sum dist/playful-sparkle-before-after-slider.zip > dist/playful-sparkle-before-after-slider.zip.sha256
 
       - name: Create draft GitHub Release and attach plugin ZIP
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${GITHUB_REF_NAME}" \
-            dist/ps-before-after-slider.zip \
-            dist/ps-before-after-slider.zip.sha256 \
+            dist/playful-sparkle-before-after-slider.zip \
+            dist/playful-sparkle-before-after-slider.zip.sha256 \
             --title "Playful Sparkle Before/After Slider ${GITHUB_REF_NAME}" \
             --generate-notes \
             --draft \

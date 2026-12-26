@@ -9,10 +9,10 @@
  * Author URI:        https://playfulsparkle.com/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       ps-before-after-slider
+ * Text Domain:       playful-sparkle-before-after-slider
  * Domain Path:       /languages
  *
- * @package ps-before-after-slider
+ * @package playful-sparkle-before-after-slider
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -28,12 +28,12 @@ defined( 'ABSPATH' ) || exit;
  * @return void
  */
 function playfulsparkle_before_after_load_local_textdomain() {
-	if ( version_compare( get_bloginfo( 'version' ), '6.8', '>=' ) || is_textdomain_loaded( 'ps-before-after-slider' ) ) {
+	if ( version_compare( get_bloginfo( 'version' ), '6.8', '>=' ) || is_textdomain_loaded( 'playful-sparkle-before-after-slider' ) ) {
 		return;
 	}
 
 	$playfulsparkle_before_after_locale = preg_replace( '/[^A-Za-z0-9_-]/', '', determine_locale() );
-	$playfulsparkle_before_after_filename = 'ps-before-after-slider-' . $playfulsparkle_before_after_locale . '.mo';
+	$playfulsparkle_before_after_filename = 'playful-sparkle-before-after-slider-' . $playfulsparkle_before_after_locale . '.mo';
 	$playfulsparkle_before_after_wp_language_file = trailingslashit( WP_LANG_DIR ) . 'plugins/' . $playfulsparkle_before_after_filename;
 
 	if ( is_readable( $playfulsparkle_before_after_wp_language_file ) ) {
@@ -43,7 +43,7 @@ function playfulsparkle_before_after_load_local_textdomain() {
 	$playfulsparkle_before_after_local_language_file = plugin_dir_path( __FILE__ ) . 'languages/' . $playfulsparkle_before_after_filename;
 
 	if ( is_readable( $playfulsparkle_before_after_local_language_file ) ) {
-		load_textdomain( 'ps-before-after-slider', $playfulsparkle_before_after_local_language_file );
+		load_textdomain( 'playful-sparkle-before-after-slider', $playfulsparkle_before_after_local_language_file );
 	}
 }
 add_action( 'init', 'playfulsparkle_before_after_load_local_textdomain', 0 );
@@ -76,7 +76,7 @@ function playfulsparkle_before_after_register_block() {
 	$locale                 = preg_replace( '/[^A-Za-z0-9_-]/', '', determine_locale() );
 	$local_translation_path = __DIR__ . '/languages';
 	$local_translation_files = glob(
-		$local_translation_path . '/ps-before-after-slider-' . $locale . '-*.json'
+		$local_translation_path . '/playful-sparkle-before-after-slider-' . $locale . '-*.json'
 	);
 
 	if ( empty( $local_translation_files ) ) {
@@ -84,7 +84,7 @@ function playfulsparkle_before_after_register_block() {
 	}
 
 	foreach ( $block_type->editor_script_handles as $script_handle ) {
-		wp_set_script_translations( $script_handle, 'ps-before-after-slider', $local_translation_path );
+		wp_set_script_translations( $script_handle, 'playful-sparkle-before-after-slider', $local_translation_path );
 	}
 }
 add_action( 'init', 'playfulsparkle_before_after_register_block', 10 );

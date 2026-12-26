@@ -6,14 +6,13 @@
 	"private": true,
 	"scripts": {
 		"build": "wp-scripts build --webpack-copy-php",
-		"start": "wp-scripts start --webpack-copy-php",
 		"lint:js": "wp-scripts lint-js src scripts",
 		"lint:css": "wp-scripts lint-style src/style.css src/editor.css",
 		"format": "wp-scripts format \"src/**/*.{js,css,json}\" \"scripts/**/*.js\" package.json README.md",
 		"test": "wp-scripts test-unit-js",
 		"test:watch": "wp-scripts test-unit-js --watch",
 		"test:php": "php tests/validate.test.php",
-		"make-pot": "wp i18n make-pot . languages/ps-before-after-slider.pot --exclude=node_modules,vendor,build",
+		"make-pot": "wp i18n make-pot . languages/playful-sparkle-before-after-slider.pot --exclude=node_modules,vendor,build",
 		"make-mo": "wp i18n make-mo languages",
 		"zip": "node scripts/package-plugin.js"
 	},
@@ -24,6 +23,7 @@
 		"@wordpress/data": "^11.1.0",
 		"@wordpress/i18n": "^7.1.0",
 		"@wordpress/scripts": "^35.0.0",
+		"adm-zip": "^0.6.1",
 		"vitest": "^5.1.2"
 	},
 	"overrides": {

@@ -10,7 +10,7 @@
  * @var string   $content    Inner content (unused).
  * @var WP_Block $block      Block instance.
  *
- * @package ps-before-after-slider
+ * @package playful-sparkle-before-after-slider
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -164,9 +164,9 @@ printf(
 	get_block_wrapper_attributes(), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by core.
 	esc_attr( $playfulsparkle_before_after_orientation ),
 	esc_attr( (string) $playfulsparkle_before_after_position ),
-	esc_attr__( 'Image comparison slider', 'ps-before-after-slider' ),
+	esc_attr__( 'Image comparison slider', 'playful-sparkle-before-after-slider' ),
 	/* translators: {before} and {after} are replaced with percentages; keep them unchanged. */
-	esc_attr__( 'Showing {before}% before, {after}% after', 'ps-before-after-slider' ),
+	esc_attr__( 'Showing {before}% before, {after}% after', 'playful-sparkle-before-after-slider' ),
 	esc_attr( $playfulsparkle_before_after_frame_style ),
 	$playfulsparkle_before_after_after_img, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by wp_get_attachment_image().
 	$playfulsparkle_before_after_before_img, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by wp_get_attachment_image().

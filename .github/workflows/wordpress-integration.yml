@@ -1,0 +1,67 @@
+name: WordPress integration tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  wordpress-integration:
+    name: WordPress ${{ matrix.wordpress-version }} with WP_DEBUG
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        wordpress-version: ['6.6', '7.2']
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.19.0'
+
+      - name: Create wp-env configuration
+        env:
+          WP_VERSION: ${{ matrix.wordpress-version }}
+        run: |
+          node <<'NODE'
+          const fs = require( 'node:fs' );
+          const config = {
+            core: `WordPress/WordPress#${ process.env.WP_VERSION }`,
+            phpVersion: '8.2',
+            mappings: {
+              'wp-content/plugins/playful-sparkle-before-after-slider': '.',
+            },
+            config: {
+              WP_DEBUG: true,
+              WP_DEBUG_LOG: true,
+              WP_DEBUG_DISPLAY: false,
+              SCRIPT_DEBUG: true,
+            },
+          };
+          fs.writeFileSync( '.wp-env.ci.json', `${ JSON.stringify( config, null, 2 ) }\n` );
+          NODE
+
+      - name: Start WordPress environment
+        run: npx --yes --package=@wordpress/env@10.39.0 wp-env start --config=.wp-env.ci.json
+
+      - name: Activate plugin
+        run: npx --yes --package=@wordpress/env@10.39.0 wp-env run cli wp plugin activate playful-sparkle-before-after-slider
+
+      - name: Run block registration and server-rendering checks
+        run: npx --yes --package=@wordpress/env@10.39.0 wp-env run cli wp eval-file wp-content/plugins/playful-sparkle-before-after-slider/tests/wordpress-integration.php
+
+      - name: Check plugin debug log
+        run: |
+          npx --yes --package=@wordpress/env@10.39.0 wp-env run cli bash -lc \
+            'if [ -f wp-content/debug.log ] && grep -E "PHP (Warning|Notice|Deprecated|Fatal error|Parse error).*playful-sparkle-before-after-slider" wp-content/debug.log; then exit 1; fi'
+
+      - name: Stop WordPress environment
+        if: always()
+        run: npx --yes --package=@wordpress/env@10.39.0 wp-env stop --config=.wp-env.ci.json
