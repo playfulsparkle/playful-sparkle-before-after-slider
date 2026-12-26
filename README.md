@@ -3,7 +3,7 @@
 A Gutenberg block for interactive before-and-after image comparisons. Visitors can reveal two images with a movable divider, while editors control the orientation, starting position, and appearance from the block sidebar.
 
 **Developer:** [Playful Sparkle](https://playfulsparkle.com/)  
-**Source repository:** [github.com/playfulsparkle/ps-before-after-slider](https://github.com/playfulsparkle/ps-before-after-slider)  
+**Source repository:** [github.com/playfulsparkle/playful-sparkle-before-after-slider](https://github.com/playfulsparkle/playful-sparkle-before-after-slider)  
 **Support:** [hello@playfulsparkle.com](mailto:hello@playfulsparkle.com)  
 **License:** GPL-2.0-or-later  
 **Minimum requirements:** WordPress 6.6 and PHP 7.4
@@ -163,7 +163,7 @@ Inspect the generated `dist/playful-sparkle-before-after-slider.zip` and confirm
 
 ## Source repository
 
-The complete development repository, including `package.json`, `package-lock.json`, build scripts, tests, and GitHub Actions workflows, is available at [github.com/playfulsparkle/ps-before-after-slider](https://github.com/playfulsparkle/ps-before-after-slider).
+The complete development repository, including `package.json`, `package-lock.json`, build scripts, tests, and GitHub Actions workflows, is available at [github.com/playfulsparkle/playful-sparkle-before-after-slider](https://github.com/playfulsparkle/playful-sparkle-before-after-slider).
 
 ## Support and contributions
 

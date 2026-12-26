@@ -81,7 +81,7 @@ For plugin support, contact hello@playfulsparkle.com.
 
 == Source Code ==
 
-Human-readable PHP, JavaScript, and CSS source files are included in the `src` directory of the plugin package. The compiled production assets are included in `build`. The complete development source, build tools, tests, and release workflow are maintained at https://github.com/playfulsparkle/ps-before-after-slider.
+Human-readable PHP, JavaScript, and CSS source files are included in the `src` directory of the plugin package. The compiled production assets are included in `build`. The complete development source, build tools, tests, and release workflow are maintained at https://github.com/playfulsparkle/playful-sparkle-before-after-slider.
 
 == Changelog ==
 
