@@ -49,19 +49,32 @@ jobs:
           NODE
 
       - name: Start WordPress environment
-        run: npx --yes --package=@wordpress/env@10.39.0 wp-env start --config=.wp-env.ci.json
+        run: npx --yes --package=@wordpress/env@10.39.0 wp-env --config=.wp-env.ci.json start
+
+      - name: Verify plugin is visible to WP-CLI
+        run: >-
+          npx --yes --package=@wordpress/env@10.39.0 wp-env
+          --config=.wp-env.ci.json run cli wp plugin get
+          playful-sparkle-before-after-slider --field=name
 
       - name: Activate plugin
-        run: npx --yes --package=@wordpress/env@10.39.0 wp-env run cli wp plugin activate playful-sparkle-before-after-slider
+        run: >-
+          npx --yes --package=@wordpress/env@10.39.0 wp-env
+          --config=.wp-env.ci.json run cli wp plugin activate
+          playful-sparkle-before-after-slider
 
       - name: Run block registration and server-rendering checks
-        run: npx --yes --package=@wordpress/env@10.39.0 wp-env run cli wp eval-file wp-content/plugins/playful-sparkle-before-after-slider/tests/wordpress-integration.php
+        run: >-
+          npx --yes --package=@wordpress/env@10.39.0 wp-env
+          --config=.wp-env.ci.json run cli wp eval-file
+          wp-content/plugins/playful-sparkle-before-after-slider/tests/wordpress-integration.php
 
       - name: Check plugin debug log
-        run: |
-          npx --yes --package=@wordpress/env@10.39.0 wp-env run cli bash -lc \
-            'if [ -f wp-content/debug.log ] && grep -E "PHP (Warning|Notice|Deprecated|Fatal error|Parse error).*playful-sparkle-before-after-slider" wp-content/debug.log; then exit 1; fi'
+        run: >-
+          npx --yes --package=@wordpress/env@10.39.0 wp-env
+          --config=.wp-env.ci.json run cli bash -lc
+          'if [ -f wp-content/debug.log ] && grep -E "PHP (Warning|Notice|Deprecated|Fatal error|Parse error).*playful-sparkle-before-after-slider" wp-content/debug.log; then exit 1; fi'
 
       - name: Stop WordPress environment
         if: always()
-        run: npx --yes --package=@wordpress/env@10.39.0 wp-env stop --config=.wp-env.ci.json
+        run: npx --yes --package=@wordpress/env@10.39.0 wp-env --config=.wp-env.ci.json stop
