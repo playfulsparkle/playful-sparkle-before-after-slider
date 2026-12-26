@@ -1,0 +1,29 @@
+.ps-ba-picker {
+	margin-bottom: 16px;
+}
+
+.ps-ba-picker__preview {
+	display: block;
+	width: 100%;
+	max-height: 140px;
+	margin-bottom: 8px;
+	object-fit: cover;
+	border-radius: 2px;
+	background: #f0f0f1;
+}
+
+.ps-ba-picker__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.ps-ba-placeholder .ps-ba-picker {
+	margin: 0;
+}
+
+.ps-ba-placeholder .components-placeholder__fieldset {
+	flex-direction: row;
+	flex-wrap: wrap;
+	gap: 12px;
+}

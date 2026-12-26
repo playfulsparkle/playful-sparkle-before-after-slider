@@ -1,0 +1,42 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "playfulsparkle/before-after-slider",
+	"version": "1.0.0",
+	"title": "Before/After Slider",
+	"category": "media",
+	"icon": "image-flip-horizontal",
+	"description": "Compare two images with an accessible draggable slider.",
+	"keywords": [ "before", "after", "compare", "comparison", "slider", "image" ],
+	"textdomain": "ps-before-after-slider",
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": [ "wide", "full" ],
+		"spacing": {
+			"margin": true
+		}
+	},
+	"attributes": {
+		"beforeId": { "type": "number", "default": 0 },
+		"beforeUrl": { "type": "string", "default": "" },
+		"afterId": { "type": "number", "default": 0 },
+		"afterUrl": { "type": "string", "default": "" },
+		"alt": { "type": "string", "default": "" },
+		"caption": { "type": "string", "default": "" },
+		"sizeSlug": { "type": "string", "default": "large" },
+		"lazyLoad": { "type": "boolean", "default": true },
+		"orientation": { "type": "string", "default": "horizontal" },
+		"position": { "type": "number", "default": 50 },
+		"borderRadius": { "type": "number", "default": 0 },
+		"thumbSize": { "type": "number", "default": 44 },
+		"dividerWidth": { "type": "number", "default": 3 },
+		"handleColor": { "type": "string", "default": "#ffffff" },
+		"iconColor": { "type": "string", "default": "#1e1e1e" }
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}
