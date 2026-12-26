@@ -149,6 +149,7 @@
 }
 
 @media (forced-colors: active) {
+
 	.ps-ba__line {
 		filter: none;
 	}
