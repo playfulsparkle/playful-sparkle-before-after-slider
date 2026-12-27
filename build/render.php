@@ -14,7 +14,7 @@
  */
 
 defined( 'ABSPATH' ) || exit;
-require_once dirname( __DIR__ ) . '/src/validate.php';
+require_once __DIR__ . '/validate.php';
 
 $playfulsparkle_before_after_before_id_raw = $attributes['beforeId'] ?? 0;
 $playfulsparkle_before_after_after_id_raw  = $attributes['afterId'] ?? 0;
@@ -142,6 +142,7 @@ $playfulsparkle_before_after_frame_style = sprintf(
 );
 
 $playfulsparkle_before_after_icon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg>';
+$playfulsparkle_before_after_instructions_id = wp_unique_id( 'ps-ba-instructions-' );
 
 $playfulsparkle_before_after_allowed_svg = array(
 	'svg'  => array(
@@ -160,7 +161,7 @@ $playfulsparkle_before_after_allowed_svg = array(
 );
 
 printf(
-	'<figure %1$s><div class="ps-ba__frame" dir="ltr" data-ps-ba data-orientation="%2$s" data-position="%3$s" data-label="%4$s" data-valuetext="%5$s" style="%6$s">%7$s%8$s<svg class="ps-ba__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line x1="%9$s" y1="%10$s" x2="%11$s" y2="%12$s"></line></svg><div class="ps-ba__handle" aria-hidden="true"><span class="ps-ba__thumb">%13$s</span></div></div>%14$s</figure>',
+	'<figure %1$s><div class="ps-ba__frame" dir="ltr" data-ps-ba data-orientation="%2$s" data-position="%3$s" data-label="%4$s" data-valuetext="%5$s" style="%6$s">%7$s%8$s<svg class="ps-ba__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line x1="%9$s" y1="%10$s" x2="%11$s" y2="%12$s"></line></svg><div class="ps-ba__handle" aria-hidden="true"><span class="ps-ba__thumb">%13$s</span></div><p class="ps-ba__instructions" id="%14$s">%15$s</p></div>%16$s</figure>',
 	get_block_wrapper_attributes(), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by core.
 	esc_attr( $playfulsparkle_before_after_orientation ),
 	esc_attr( (string) $playfulsparkle_before_after_position ),
@@ -175,5 +176,8 @@ printf(
 	esc_attr( $playfulsparkle_before_after_line_coordinates[2] ),
 	esc_attr( $playfulsparkle_before_after_line_coordinates[3] ),
 	wp_kses( $playfulsparkle_before_after_icon, $playfulsparkle_before_after_allowed_svg ),
+	esc_attr( $playfulsparkle_before_after_instructions_id ),
+	/* translators: Screen-reader instructions for operating the comparison slider with a keyboard. */
+	esc_html__( 'Use the arrow keys, Page Up, Page Down, Home, or End to adjust the comparison.', 'playful-sparkle-before-after-slider' ),
 	$playfulsparkle_before_after_caption ? '<figcaption class="ps-ba__caption">' . esc_html( $playfulsparkle_before_after_caption ) . '</figcaption>' : ''
 );

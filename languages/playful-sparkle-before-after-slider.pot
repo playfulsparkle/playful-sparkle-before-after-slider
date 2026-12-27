@@ -4,12 +4,11 @@ msgid ""
 msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Last-Translator: Playful Sparkle <hello@playfulsparkle.com>\n"
-"Language-Team: Playful Sparkle <hello@playfulsparkle.com>\n"
-"Language: en_GB\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-26T13:10:07+00:00\n"
+"POT-Creation-Date: 2026-12-27T18:55:52+00:00\n"
 "Project-Id-Version: Playful Sparkle Before/After Slider 1.0.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/playful-sparkle-before-after-slider\n"
 "X-Domain: playful-sparkle-before-after-slider\n"
@@ -18,6 +17,11 @@ msgstr ""
 #. Plugin Name of the plugin
 #: playful-sparkle-before-after-slider.php:3
 msgid "Playful Sparkle Before/After Slider"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: playful-sparkle-before-after-slider.php:10
+msgid "https://github.com/playfulsparkle/playful-sparkle-before-after-slider"
 msgstr ""
 
 #. Description of the plugin
@@ -35,160 +39,165 @@ msgstr ""
 msgid "https://playfulsparkle.com/"
 msgstr ""
 
-#: src/render.php:167
+#: src/render.php:168
 msgid "Image comparison slider"
 msgstr ""
 
 #. translators: {before} and {after} are replaced with percentages; keep them unchanged.
-#: src/render.php:169
+#: src/render.php:170
 msgid "Showing {before}% before, {after}% after"
 msgstr ""
 
-#: src/edit.js:117
+#. translators: Screen-reader instructions for operating the comparison slider with a keyboard.
+#: src/render.php:181
+msgid "Use the arrow keys, Page Up, Page Down, Home, or End to adjust the comparison."
+msgstr ""
+
+#: src/edit.js:119
 msgid "Full Size"
 msgstr ""
 
-#: src/edit.js:128
+#: src/edit.js:131
 msgid "Before image"
 msgstr ""
 
-#: src/edit.js:129
+#: src/edit.js:135
 msgid "Select before image"
 msgstr ""
 
-#: src/edit.js:133
+#: src/edit.js:139
 msgid "Replace before image"
 msgstr ""
 
-#: src/edit.js:137
+#: src/edit.js:143
 msgid "Remove before image"
 msgstr ""
 
-#: src/edit.js:152
+#: src/edit.js:158
 msgid "After image"
 msgstr ""
 
-#: src/edit.js:153
+#: src/edit.js:159
 msgid "Select after image"
 msgstr ""
 
-#: src/edit.js:154
+#: src/edit.js:163
 msgid "Replace after image"
 msgstr ""
 
-#: src/edit.js:158
+#: src/edit.js:167
 msgid "Remove after image"
 msgstr ""
 
-#: src/edit.js:171
+#: src/edit.js:183
 msgid "Images"
 msgstr ""
 
-#: src/edit.js:177
+#: src/edit.js:189
 msgid "Image size"
 msgstr ""
 
-#: src/edit.js:183
+#: src/edit.js:198
 msgid "Both images are served responsively at this size."
 msgstr ""
 
-#: src/edit.js:189
+#: src/edit.js:204
 msgid "Lazy load images"
 msgstr ""
 
-#: src/edit.js:196
+#: src/edit.js:214
 msgid "Both images load when they get close to the viewport."
 msgstr ""
 
-#: src/edit.js:200
+#: src/edit.js:218
 msgid "Both images load immediately. Use this for a slider at the top of the page."
 msgstr ""
 
-#: src/edit.js:209
+#: src/edit.js:227
 msgid "Description"
 msgstr ""
 
-#: src/edit.js:213
+#: src/edit.js:234
 msgid "Alt text"
 msgstr ""
 
-#: src/edit.js:217
+#: src/edit.js:241
 msgid "One description for the whole comparison. Describe what the before and after images show. Leave empty only if the image is purely decorative."
 msgstr ""
 
-#: src/edit.js:223
+#: src/edit.js:247
 msgid "Caption"
 msgstr ""
 
-#: src/edit.js:229
+#: src/edit.js:256
 msgid "Shown below the slider as a figure caption."
 msgstr ""
 
-#: src/edit.js:237
+#: src/edit.js:264
 msgid "Slider settings"
 msgstr ""
 
-#: src/edit.js:241
+#: src/edit.js:271
 msgid "Orientation"
 msgstr ""
 
-#: src/edit.js:246
+#: src/edit.js:279
 msgid "Horizontal"
 msgstr ""
 
-#: src/edit.js:250
+#: src/edit.js:286
 msgid "Vertical"
 msgstr ""
 
-#: src/edit.js:254
+#: src/edit.js:293
 msgid "Diagonal"
 msgstr ""
 
-#: src/edit.js:260
+#: src/edit.js:302
 msgid "Choose the direction the divider moves when dragged."
 msgstr ""
 
-#: src/edit.js:266
+#: src/edit.js:308
 msgid "Starting position (%)"
 msgstr ""
 
-#: src/edit.js:270
+#: src/edit.js:312
 msgid "How much of the before image is visible on load."
 msgstr ""
 
-#: src/edit.js:282
+#: src/edit.js:324
 msgid "Border radius (px)"
 msgstr ""
 
-#: src/edit.js:294
+#: src/edit.js:336
 msgid "Drag thumb size (px)"
 msgstr ""
 
-#: src/edit.js:298
+#: src/edit.js:340
 msgid "44 px or larger is recommended for touch screens."
 msgstr ""
 
-#: src/edit.js:310
+#: src/edit.js:352
 msgid "Divider width (px)"
 msgstr ""
 
-#: src/edit.js:324
+#: src/edit.js:366
 msgid "Handle colors"
 msgstr ""
 
-#: src/edit.js:339
+#: src/edit.js:384
 msgid "Divider and thumb"
 msgstr ""
 
-#: src/edit.js:356
+#: src/edit.js:401
 msgid "Arrow icon"
 msgstr ""
 
-#: src/edit.js:372
+#: src/edit.js:420
 msgid "Before/After Slider"
 msgstr ""
 
-#: src/edit.js:376
+#: src/edit.js:424
 msgid "Choose a before image and an after image. You can change everything else in the block sidebar."
 msgstr ""
 

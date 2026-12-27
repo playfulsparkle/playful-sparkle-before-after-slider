@@ -65,6 +65,8 @@ The front-end handle supports slider semantics and keyboard interaction after Ja
 
 The alternative text setting describes the comparison as one visual unit. The after image receives the description, while the before image is treated as decorative to avoid duplicate announcements. Use concise text that communicates the relevant difference.
 
+The interactive handle exposes a localized text alternative, slider value, orientation, keyboard instructions, and standard Home/End and Page Up/Page Down shortcuts.
+
 Accessibility also depends on the selected images and the context in which the block is used. Test the block with the browsers and assistive technologies relevant to your site.
 
 == Support ==

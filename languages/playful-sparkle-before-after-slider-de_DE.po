@@ -7,10 +7,10 @@ msgstr ""
 "Last-Translator: Playful Sparkle <hello@playfulsparkle.com>\n"
 "Language-Team: Playful Sparkle <hello@playfulsparkle.com>\n"
 "Language: de_DE\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-26 16:50+0100\n"
-"POT-Creation-Date: 2026-12-26 13:10+0000\n"
+"PO-Revision-Date: 2026-12-27 19:52+0100\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"POT-Creation-Date: 2026-12-27 18:50+0000\n"
 "Project-Id-Version: Playful Sparkle Before/After Slider 1.0.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/playful-sparkle-before-after-slider\n"
 "X-Domain: playful-sparkle-before-after-slider\n"
@@ -19,12 +19,17 @@ msgstr ""
 #. Plugin Name of the plugin
 #: playful-sparkle-before-after-slider.php:3
 msgid "Playful Sparkle Before/After Slider"
-msgstr "Playful Sparkle Vorher-Nachher-Schieberegler"
+msgstr "Playful Sparkle Vorher-Nachher-Slider"
+
+#. Plugin URI of the plugin
+#: playful-sparkle-before-after-slider.php:10
+msgid "https://github.com/playfulsparkle/playful-sparkle-before-after-slider"
+msgstr "https://github.com/playfulsparkle/playful-sparkle-before-after-slider"
 
 #. Description of the plugin
 #: playful-sparkle-before-after-slider.php:4
 msgid "An accessible before/after image comparison block with mouse, touch, pen and keyboard controls."
-msgstr "Ein barrierefreier Block zum Vergleichen von Vorher-Nachher-Bildern mit Maus-, Touch-, Stift- und Tastatursteuerung."
+msgstr "Barrierefreier Bildvergleichsblock mit Maus-, Touch-, Stift- und Tastaturbedienung."
 
 #. Author of the plugin
 #: playful-sparkle-before-after-slider.php:8
@@ -36,172 +41,176 @@ msgstr "Playful Sparkle"
 msgid "https://playfulsparkle.com/"
 msgstr "https://playfulsparkle.com/"
 
-#: src/render.php:167
+#: src/render.php:168
 msgid "Image comparison slider"
-msgstr "Vorher-Nachher-Schieberegler"
+msgstr "Bildvergleichs-Slider"
 
 #. translators: {before} and {after} are replaced with percentages; keep them unchanged.
-#: src/render.php:169
+#: src/render.php:170
 msgid "Showing {before}% before, {after}% after"
-msgstr "Anzeige: vorher {before} %, nachher {after} %"
+msgstr "Vorher: {before} %, nachher: {after} %"
 
-#: src/edit.js:117
+#: src/render.php:180
+msgid "Use the arrow keys, Page Up, Page Down, Home, or End to adjust the comparison."
+msgstr "Verwenden Sie die Pfeiltasten, Bild auf, Bild ab, Pos1 oder Ende, um den Bildvergleich anzupassen."
+
+#: src/edit.js:119
 msgid "Full Size"
-msgstr "Volle Größe"
+msgstr "Originalgröße"
 
-#: src/edit.js:128
+#: src/edit.js:131
 msgid "Before image"
 msgstr "Vorher-Bild"
 
-#: src/edit.js:129
+#: src/edit.js:135
 msgid "Select before image"
 msgstr "Vorher-Bild auswählen"
 
-#: src/edit.js:133
+#: src/edit.js:139
 msgid "Replace before image"
 msgstr "Vorher-Bild ersetzen"
 
-#: src/edit.js:137
+#: src/edit.js:143
 msgid "Remove before image"
 msgstr "Vorher-Bild entfernen"
 
-#: src/edit.js:152
+#: src/edit.js:158
 msgid "After image"
 msgstr "Nachher-Bild"
 
-#: src/edit.js:153
+#: src/edit.js:159
 msgid "Select after image"
 msgstr "Nachher-Bild auswählen"
 
-#: src/edit.js:154
+#: src/edit.js:163
 msgid "Replace after image"
 msgstr "Nachher-Bild ersetzen"
 
-#: src/edit.js:158
+#: src/edit.js:167
 msgid "Remove after image"
 msgstr "Nachher-Bild entfernen"
 
-#: src/edit.js:171
+#: src/edit.js:183
 msgid "Images"
 msgstr "Bilder"
 
-#: src/edit.js:177
+#: src/edit.js:189
 msgid "Image size"
 msgstr "Bildgröße"
 
-#: src/edit.js:183
+#: src/edit.js:198
 msgid "Both images are served responsively at this size."
 msgstr "Beide Bilder werden in dieser Größe responsiv ausgeliefert."
 
-#: src/edit.js:189
+#: src/edit.js:204
 msgid "Lazy load images"
 msgstr "Bilder verzögert laden"
 
-#: src/edit.js:196
+#: src/edit.js:214
 msgid "Both images load when they get close to the viewport."
-msgstr "Beide Bilder werden geladen, sobald sie in die Nähe des sichtbaren Bereichs kommen."
+msgstr "Beide Bilder werden geladen, sobald sie in die Nähe des sichtbaren Bereichs gelangen."
 
-#: src/edit.js:200
+#: src/edit.js:218
 msgid "Both images load immediately. Use this for a slider at the top of the page."
-msgstr "Beide Bilder werden sofort geladen. Verwenden Sie diese Einstellung für einen Schieberegler im oberen Seitenbereich."
+msgstr "Beide Bilder werden sofort geladen. Verwenden Sie diese Option für einen Slider am Seitenanfang."
 
-#: src/edit.js:209
+#: src/edit.js:227
 msgid "Description"
 msgstr "Beschreibung"
 
-#: src/edit.js:213
+#: src/edit.js:234
 msgid "Alt text"
 msgstr "Alternativtext"
 
-#: src/edit.js:217
+#: src/edit.js:241
 msgid "One description for the whole comparison. Describe what the before and after images show. Leave empty only if the image is purely decorative."
-msgstr "Eine Beschreibung für den gesamten Bildvergleich. Beschreiben Sie, was die Vorher- und Nachher-Bilder zeigen. Lassen Sie das Feld nur dann leer, wenn die Bilder rein dekorativ sind."
+msgstr "Eine Beschreibung für den gesamten Bildvergleich. Beschreiben Sie, was auf den Vorher- und Nachher-Bildern zu sehen ist. Lassen Sie das Feld nur leer, wenn die Bilder rein dekorativ sind."
 
-#: src/edit.js:223
+#: src/edit.js:247
 msgid "Caption"
 msgstr "Bildunterschrift"
 
-#: src/edit.js:229
+#: src/edit.js:256
 msgid "Shown below the slider as a figure caption."
-msgstr "Wird unter dem Schieberegler als Bildunterschrift angezeigt."
+msgstr "Wird unter dem Slider als Bildunterschrift angezeigt."
 
-#: src/edit.js:237
+#: src/edit.js:264
 msgid "Slider settings"
-msgstr "Schieberegler-Einstellungen"
+msgstr "Slider-Einstellungen"
 
-#: src/edit.js:241
+#: src/edit.js:271
 msgid "Orientation"
 msgstr "Ausrichtung"
 
-#: src/edit.js:246
+#: src/edit.js:279
 msgid "Horizontal"
 msgstr "Horizontal"
 
-#: src/edit.js:250
+#: src/edit.js:286
 msgid "Vertical"
 msgstr "Vertikal"
 
-#: src/edit.js:254
+#: src/edit.js:293
 msgid "Diagonal"
 msgstr "Diagonal"
 
-#: src/edit.js:260
+#: src/edit.js:302
 msgid "Choose the direction the divider moves when dragged."
-msgstr "Legen Sie fest, in welche Richtung sich die Trennlinie beim Ziehen bewegt."
+msgstr "Wählen Sie die Richtung, in die sich die Trennlinie beim Ziehen bewegt."
 
-#: src/edit.js:266
+#: src/edit.js:308
 msgid "Starting position (%)"
 msgstr "Startposition (%)"
 
-#: src/edit.js:270
+#: src/edit.js:312
 msgid "How much of the before image is visible on load."
-msgstr "Welcher Anteil des Vorher-Bildes beim Laden sichtbar ist."
+msgstr "Legt fest, wie viel vom Vorher-Bild beim Laden sichtbar ist."
 
-#: src/edit.js:282
+#: src/edit.js:324
 msgid "Border radius (px)"
 msgstr "Eckenradius (px)"
 
-#: src/edit.js:294
+#: src/edit.js:336
 msgid "Drag thumb size (px)"
 msgstr "Griffgröße (px)"
 
-#: src/edit.js:298
+#: src/edit.js:340
 msgid "44 px or larger is recommended for touch screens."
-msgstr "Für Touchscreens wird eine Griffgröße von mindestens 44 px empfohlen."
+msgstr "Für Touchscreens werden mindestens 44 px empfohlen."
 
-#: src/edit.js:310
+#: src/edit.js:352
 msgid "Divider width (px)"
 msgstr "Breite der Trennlinie (px)"
 
-#: src/edit.js:324
+#: src/edit.js:366
 msgid "Handle colors"
-msgstr "Farben des Griffs"
+msgstr "Grifffarben"
 
-#: src/edit.js:339
+#: src/edit.js:384
 msgid "Divider and thumb"
 msgstr "Trennlinie und Griff"
 
-#: src/edit.js:356
+#: src/edit.js:401
 msgid "Arrow icon"
 msgstr "Pfeilsymbol"
 
-#: src/edit.js:372
+#: src/edit.js:420
 msgid "Before/After Slider"
-msgstr "Vorher-Nachher-Schieberegler"
+msgstr "Vorher-Nachher-Slider"
 
-#: src/edit.js:376
+#: src/edit.js:424
 msgid "Choose a before image and an after image. You can change everything else in the block sidebar."
-msgstr "Wählen Sie ein Vorher- und ein Nachher-Bild aus. Alle weiteren Einstellungen können Sie in der Seitenleiste des Blocks ändern."
+msgstr "Wählen Sie ein Vorher-Bild und ein Nachher-Bild aus. Alle weiteren Einstellungen können Sie in der Block-Seitenleiste ändern."
 
 #: src/block.json
 msgctxt "block title"
 msgid "Before/After Slider"
-msgstr "Vorher-Nachher-Schieberegler"
+msgstr "Vorher-Nachher-Slider"
 
 #: src/block.json
 msgctxt "block description"
 msgid "Compare two images with an accessible draggable slider."
-msgstr "Vergleichen Sie zwei Bilder mit einem barrierefrei bedienbaren Schieberegler."
+msgstr "Vergleichen Sie zwei Bilder mit einem barrierefreien, verschiebbaren Slider."
 
 #: src/block.json
 msgctxt "block keyword"
@@ -226,7 +235,7 @@ msgstr "Bildvergleich"
 #: src/block.json
 msgctxt "block keyword"
 msgid "slider"
-msgstr "Schieberegler"
+msgstr "Slider"
 
 #: src/block.json
 msgctxt "block keyword"

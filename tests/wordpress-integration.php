@@ -138,6 +138,11 @@ if ( 2 === count( $playfulsparkle_before_after_ids ) ) {
 		false !== strpos( $playfulsparkle_before_after_output, 'Integration test caption.' ),
 		'The optional caption is rendered.'
 	);
+	$playfulsparkle_before_after_assert(
+		false !== strpos( $playfulsparkle_before_after_output, 'ps-ba__instructions' ) &&
+		false !== strpos( $playfulsparkle_before_after_output, 'Use the arrow keys, Page Up, Page Down, Home, or End to adjust the comparison.' ),
+		'The slider has visually hidden keyboard instructions.'
+	);
 }
 
 foreach ( $playfulsparkle_before_after_ids as $playfulsparkle_before_after_id ) {

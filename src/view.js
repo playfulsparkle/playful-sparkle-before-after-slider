@@ -250,10 +250,24 @@ import { cancelPendingPointerUpdate } from './pointer-lifecycle';
 		handle.setAttribute( 'role', 'slider' );
 		handle.setAttribute( 'tabindex', '0' );
 		handle.setAttribute( 'aria-label', label );
+		const instructions = frame.querySelector( '.ps-ba__instructions' );
+		if ( instructions && instructions.id ) {
+			handle.setAttribute( 'aria-describedby', instructions.id );
+		}
 		if ( orientation === 'diagonal' ) {
 			handle.removeAttribute( 'aria-orientation' );
+			handle.setAttribute(
+				'aria-keyshortcuts',
+				'ArrowLeft ArrowRight ArrowUp ArrowDown PageUp PageDown Home End'
+			);
 		} else {
 			handle.setAttribute( 'aria-orientation', orientation );
+			handle.setAttribute(
+				'aria-keyshortcuts',
+				orientation === 'vertical'
+					? 'ArrowUp ArrowDown PageUp PageDown Home End'
+					: 'ArrowLeft ArrowRight PageUp PageDown Home End'
+			);
 		}
 		handle.setAttribute( 'aria-valuemin', '0' );
 		handle.setAttribute( 'aria-valuemax', '100' );
