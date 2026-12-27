@@ -1,16 +1,62 @@
-name: Quality checks
+name: Quality
 
 on:
   push:
+    branches:
+      - main
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  javascript:
+  php-unit:
+    name: PHPUnit on PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php:
+          - '7.4'
+          - '8.4'
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.19.0'
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Resolve PHP test dependencies
+        run: composer update --no-interaction --prefer-dist
+
+      - name: Validate Composer configuration
+        run: composer validate --strict
+
+      - name: Run PHP lint
+        run: npm run lint
+
+      - name: Run tests
+        run: npm test
+
+  assets:
     name: JavaScript, CSS, build, and package
     runs-on: ubuntu-latest
+
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -21,59 +67,18 @@ jobs:
           node-version: '22.19.0'
           cache: npm
 
-      - name: Install locked dependencies
-        run: npm ci
-
-      - name: Lint JavaScript
-        run: npm run lint:js
-
-      - name: Lint CSS
-        run: npm run lint:css
-
-      - name: Run JavaScript unit tests
-        run: npm test
-
-      - name: Build production assets
-        run: npm run build
-
-      - name: Package plugin
-        run: npm run zip
-
-      - name: Verify installation ZIP paths and contents
-        run: |
-          unzip -t dist/playful-sparkle-before-after-slider.zip
-          unzip -Z1 dist/playful-sparkle-before-after-slider.zip | grep -Fx 'playful-sparkle-before-after-slider/playful-sparkle-before-after-slider.php'
-          if unzip -Z1 dist/playful-sparkle-before-after-slider.zip | grep -F '\'; then echo 'ZIP contains Windows backslash paths.'; exit 1; fi
-
-      - name: Upload installation ZIP
-        uses: actions/upload-artifact@v4
-        with:
-          name: playful-sparkle-before-after-slider
-          path: dist/playful-sparkle-before-after-slider.zip
-          if-no-files-found: error
-
-  php:
-    name: PHP validation
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        php-version: ['7.4', '8.4']
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: ${{ matrix.php-version }}
+          php-version: '8.4'
           coverage: none
+          tools: composer:v2
 
-      - name: Run PHP validation tests
-        run: php tests/validate.test.php
+      - name: Install Node dependencies
+        run: npm ci
 
-      - name: Check PHP syntax
-        run: |
-          php -l playful-sparkle-before-after-slider.php
-          php -l src/render.php
-          php -l src/validate.php
+      - name: Resolve PHP test dependencies
+        run: composer update --no-interaction --prefer-dist
+
+      - name: Run complete local build
+        run: npm run build

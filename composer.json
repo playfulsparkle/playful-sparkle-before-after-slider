@@ -1,0 +1,15 @@
+{
+	"name": "playfulsparkle/playful-sparkle-before-after-slider",
+	"description": "PHP unit testing for Playful Sparkle Before/After Slider.",
+	"type": "project",
+	"license": "GPL-2.0-or-later",
+	"require-dev": {
+		"phpunit/phpunit": "^9.6 || ^10.5"
+	},
+	"config": {
+		"sort-packages": true
+	},
+	"scripts": {
+		"test": "phpunit"
+	}
+}

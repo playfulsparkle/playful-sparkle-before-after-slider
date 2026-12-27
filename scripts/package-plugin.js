@@ -1,142 +1,219 @@
 'use strict';
 
+const crypto = require( 'node:crypto' );
 const fs = require( 'node:fs' );
 const path = require( 'node:path' );
 const AdmZip = require( 'adm-zip' );
 
 const root = path.resolve( __dirname, '..' );
-const dist = path.join( root, 'dist' );
 const pluginSlug = 'playful-sparkle-before-after-slider';
-const staging = path.join( dist, pluginSlug );
-const archive = path.join( dist, `${ pluginSlug }.zip` );
+const pluginName = 'Playful Sparkle Before/After Slider';
+const distDirectory = path.join( root, 'dist' );
+const stagingDirectory = path.join( distDirectory, '.staging' );
+const pluginDirectory = path.join( stagingDirectory, pluginSlug );
+const archivePath = path.join( distDirectory, `${ pluginSlug }.zip` );
+const checksumPath = `${ archivePath }.sha256`;
 const maxSizeBytes = 10 * 1024 * 1024;
 
 const requiredFiles = [
+	`${ pluginSlug }.php`,
 	'build/block.json',
-	'build/index.js',
 	'build/index.asset.php',
 	'build/index.css',
-	'build/style-index.css',
-	'build/view.js',
-	'build/view.asset.php',
+	'build/index.js',
 	'build/render.php',
-	'src/block.json',
-	'src/render.php',
-	'src/validate.php',
-	`${ pluginSlug }.php`,
+	'build/style-index.css',
+	'build/validate.php',
+	'build/view.asset.php',
+	'build/view.js',
 	'readme.txt',
 	'LICENSE',
 ];
 
 function fail( message ) {
-	process.stderr.write( `${ message }\n` );
-	process.exit( 1 );
+	throw new Error( message );
 }
 
-const missingFiles = requiredFiles.filter(
-	( entry ) => ! fs.existsSync( path.join( root, entry ) )
-);
-
-if ( missingFiles.length ) {
-	fail(
-		'Cannot create a release ZIP. Required files are missing:\n' +
-			missingFiles.map( ( entry ) => `- ${ entry }` ).join( '\n' ) +
-			'\nRun "npm run build" and restore the missing files before packaging.'
+function validateMetadata() {
+	const pluginHeader = fs.readFileSync(
+		path.join( root, `${ pluginSlug }.php` ),
+		'utf8'
 	);
-}
-
-const pluginHeader = fs.readFileSync(
-	path.join( root, `${ pluginSlug }.php` ),
-	'utf8'
-);
-const sourceMetadata = JSON.parse(
-	fs.readFileSync( path.join( root, 'src/block.json' ), 'utf8' )
-);
-const buildMetadata = JSON.parse(
-	fs.readFileSync( path.join( root, 'build/block.json' ), 'utf8' )
-);
-const readme = fs.readFileSync( path.join( root, 'readme.txt' ), 'utf8' );
-const textDomainMatch = pluginHeader.match(
-	/^\s*\*\s*Text Domain:\s*(\S+)\s*$/m
-);
-const versionMatch = pluginHeader.match( /^\s*\*\s*Version:\s*([^\s]+)\s*$/m );
-const stableTagMatch = readme.match( /^Stable tag:\s*(\S+)\s*$/m );
-
-if (
-	! textDomainMatch ||
-	textDomainMatch[ 1 ] !== pluginSlug ||
-	sourceMetadata.textdomain !== pluginSlug ||
-	buildMetadata.textdomain !== pluginSlug
-) {
-	fail(
-		'Cannot package the plugin. The plugin header and source/build block text domains must match the plugin slug.'
+	const readme = fs.readFileSync( path.join( root, 'readme.txt' ), 'utf8' );
+	const packageJson = JSON.parse(
+		fs.readFileSync( path.join( root, 'package.json' ), 'utf8' )
 	);
-}
-
-if (
-	! versionMatch ||
-	! stableTagMatch ||
-	versionMatch[ 1 ] !== stableTagMatch[ 1 ]
-) {
-	fail(
-		'Cannot package the plugin. The plugin version and readme Stable tag must match.'
+	const pluginNameMatch = pluginHeader.match(
+		/^\s*\*\s*Plugin Name:\s*(.+?)\s*$/m
 	);
+	const textDomainMatch = pluginHeader.match(
+		/^\s*\*\s*Text Domain:\s*(\S+)\s*$/m
+	);
+	const versionMatch = pluginHeader.match( /^\s*\*\s*Version:\s*(\S+)\s*$/m );
+	const stableTagMatch = readme.match( /^Stable tag:\s*(\S+)\s*$/m );
+
+	if (
+		! pluginNameMatch ||
+		pluginNameMatch[ 1 ] !== pluginName ||
+		! textDomainMatch ||
+		textDomainMatch[ 1 ] !== pluginSlug ||
+		packageJson.name !== pluginSlug
+	) {
+		fail(
+			'Plugin Name, main file, Text Domain and package.json name must match the plugin slug.'
+		);
+	}
+
+	if ( Buffer.byteLength( readme, 'utf8' ) >= 10000 ) {
+		fail(
+			'readme.txt must remain below 10,000 bytes for reliable WordPress.org parsing.'
+		);
+	}
+
+	if (
+		! versionMatch ||
+		! stableTagMatch ||
+		versionMatch[ 1 ] !== stableTagMatch[ 1 ] ||
+		versionMatch[ 1 ] !== packageJson.version
+	) {
+		fail(
+			'The plugin header version, package.json version and readme Stable tag must match.'
+		);
+	}
 }
 
 function copyPluginFiles() {
-	fs.rmSync( dist, { recursive: true, force: true } );
-	fs.mkdirSync( staging, { recursive: true } );
+	fs.rmSync( distDirectory, { recursive: true, force: true } );
+	fs.mkdirSync( pluginDirectory, { recursive: true } );
 
-	[
-		`${ pluginSlug }.php`,
-		'readme.txt',
-		'LICENSE',
-		'build',
-		'languages',
-	].forEach( ( entry ) => {
-		const source = path.join( root, entry );
-		if ( fs.existsSync( source ) ) {
-			fs.cpSync( source, path.join( staging, entry ), {
-				recursive: true,
-			} );
+	for ( const relativePath of requiredFiles ) {
+		const source = path.join( root, relativePath );
+		if ( ! fs.existsSync( source ) || ! fs.statSync( source ).isFile() ) {
+			fail( `Required installation file is missing: ${ relativePath }` );
 		}
-	} );
 
-	fs.cpSync( path.join( root, 'src' ), path.join( staging, 'src' ), {
-		recursive: true,
-		filter: ( source ) => ! /\.test\.(?:js|jsx|ts|tsx)$/.test( source ),
-	} );
+		const destination = path.join( pluginDirectory, relativePath );
+		fs.mkdirSync( path.dirname( destination ), { recursive: true } );
+		fs.copyFileSync( source, destination );
+	}
+
+	for ( const relativeDirectory of [ 'build' ] ) {
+		const source = path.join( root, relativeDirectory );
+		if ( ! fs.existsSync( source ) || ! fs.statSync( source ).isDirectory() ) {
+			fail( `Required installation directory is missing: ${ relativeDirectory }` );
+		}
+
+		copyDirectory( source, path.join( pluginDirectory, relativeDirectory ) );
+	}
+
+	const languagesDirectory = path.join( root, 'languages' );
+	if ( fs.existsSync( languagesDirectory ) ) {
+		const languageFiles = fs
+			.readdirSync( languagesDirectory )
+			.filter( ( name ) => /\.(?:mo|po)$/i.test( name ) );
+
+		if ( languageFiles.length > 0 ) {
+			const destinationDirectory = path.join(
+				pluginDirectory,
+				'languages'
+			);
+			fs.mkdirSync( destinationDirectory, { recursive: true } );
+
+			for ( const file of languageFiles ) {
+				fs.copyFileSync(
+					path.join( languagesDirectory, file ),
+					path.join( destinationDirectory, file )
+				);
+			}
+		}
+	}
+}
+
+function copyDirectory( source, destination ) {
+	fs.mkdirSync( destination, { recursive: true } );
+
+	for ( const entry of fs.readdirSync( source, { withFileTypes: true } ) ) {
+		const sourcePath = path.join( source, entry.name );
+		const destinationPath = path.join( destination, entry.name );
+
+		if ( entry.isDirectory() ) {
+			copyDirectory( sourcePath, destinationPath );
+		} else if ( entry.isFile() ) {
+			fs.copyFileSync( sourcePath, destinationPath );
+		}
+	}
 }
 
 function createZip() {
 	const zip = new AdmZip();
-	zip.addLocalFolder( staging, pluginSlug );
-	zip.writeZip( archive );
+	zip.addLocalFolder( pluginDirectory, pluginSlug );
+	zip.writeZip( archivePath );
 
-	if ( ! fs.existsSync( archive ) || fs.statSync( archive ).size === 0 ) {
-		throw new Error( 'The release ZIP was not created or is empty.' );
+	if (
+		! fs.existsSync( archivePath ) ||
+		fs.statSync( archivePath ).size === 0
+	) {
+		fail( 'The installation ZIP was not created or is empty.' );
 	}
 
-	const archiveSize = fs.statSync( archive ).size;
+	const archive = new AdmZip( archivePath );
+	const archiveEntries = new Set(
+		archive.getEntries().map( ( entry ) => entry.entryName )
+	);
+
+	for ( const relativePath of requiredFiles ) {
+		const zipPath = `${ pluginSlug }/${ relativePath }`;
+		if ( ! archiveEntries.has( zipPath ) ) {
+			fail( `The generated installation ZIP is missing: ${ zipPath }` );
+		}
+	}
+
+	const archiveSize = fs.statSync( archivePath ).size;
 	if ( archiveSize >= maxSizeBytes ) {
-		throw new Error(
-			'The release ZIP exceeds the WordPress.org 10 MB limit.'
-		);
+		fail( 'The installation ZIP exceeds the WordPress.org 10 MB limit.' );
 	}
 
-	return archiveSize;
+	const digest = crypto
+		.createHash( 'sha256' )
+		.update( fs.readFileSync( archivePath ) )
+		.digest( 'hex' );
+	fs.writeFileSync(
+		checksumPath,
+		`${ digest }  ${ pluginSlug }.zip\n`,
+		'utf8'
+	);
+
+	return { archiveSize, digest };
 }
 
 try {
+	for ( const relativePath of requiredFiles ) {
+		const absolutePath = path.join( root, relativePath );
+		if (
+			! fs.existsSync( absolutePath ) ||
+			! fs.statSync( absolutePath ).isFile()
+		) {
+			fail(
+				`Cannot create the installation ZIP. Required file is missing: ${ relativePath }`
+			);
+		}
+	}
+
+	validateMetadata();
 	copyPluginFiles();
-	const archiveSize = createZip();
-	process.stdout.write( `Created ${ archive } (${ archiveSize } bytes)\n` );
+	const { archiveSize, digest } = createZip();
+
+	process.stdout.write(
+		`Created ${ path.relative( root, archivePath ) } (${ archiveSize } bytes).\n`
+	);
+	process.stdout.write( `SHA-256: ${ digest }\n` );
 } catch ( error ) {
-	fs.rmSync( archive, { force: true } );
+	fs.rmSync( archivePath, { force: true } );
+	fs.rmSync( checksumPath, { force: true } );
 	process.stderr.write(
 		`Unable to create the plugin ZIP: ${ error.message }\n`
 	);
 	process.exitCode = 1;
 } finally {
-	fs.rmSync( staging, { recursive: true, force: true } );
+	fs.rmSync( stagingDirectory, { recursive: true, force: true } );
 }

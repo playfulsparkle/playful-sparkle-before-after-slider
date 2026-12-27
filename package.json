@@ -1,18 +1,15 @@
 {
 	"name": "playful-sparkle-before-after-slider",
 	"version": "1.0.1",
-	"description": "Accessible before/after image slider Gutenberg block.",
+	"description": "Development tooling for Playful Sparkle Before/After Slider.",
 	"license": "GPL-2.0-or-later",
 	"private": true,
 	"scripts": {
-		"build": "wp-scripts build --webpack-copy-php",
-		"lint:js": "wp-scripts lint-js src scripts",
-		"lint:css": "wp-scripts lint-style src/style.css src/editor.css",
+		"lint": "wp-scripts lint-js \"src/**/*.js\" && wp-scripts lint-style \"src/**/*.css\" && node scripts/lint-php.js",
 		"format": "wp-scripts format \"src/**/*.{js,css,json}\" \"scripts/**/*.js\" package.json README.md",
-		"test": "wp-scripts test-unit-js",
-		"test:watch": "wp-scripts test-unit-js --watch",
-		"test:php": "php tests/validate.test.php",
-		"make-pot": "wp i18n make-pot . languages/playful-sparkle-before-after-slider.pot --exclude=node_modules,vendor,build",
+		"test": "wp-scripts test-unit-js --runInBand && composer test",
+		"build": "composer validate --strict && wp-scripts build --webpack-copy-php && npm run lint && npm test && npm run zip",
+		"make-pot": "wp i18n make-pot . languages/playful-sparkle-before-after-slider.pot --exclude=node_modules,vendor,.git,tests,build",
 		"make-mo": "wp i18n make-mo languages",
 		"zip": "node scripts/package-plugin.js"
 	},
@@ -23,14 +20,21 @@
 		"@wordpress/data": "^11.1.0",
 		"@wordpress/i18n": "^7.1.0",
 		"@wordpress/scripts": "^35.0.0",
-		"adm-zip": "^0.6.1",
-		"vitest": "^5.1.2"
+		"adm-zip": "^0.6.1"
 	},
 	"overrides": {
 		"source-map-loader": "^5.0.0"
 	},
 	"engines": {
 		"node": ">=22.19.0",
-		"npm": ">=10.8.0"
+		"npm": ">=10.0.0"
+	},
+	"homepage": "https://github.com/playfulsparkle/playful-sparkle-before-after-slider",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/playfulsparkle/playful-sparkle-before-after-slider"
+	},
+	"bugs": {
+		"url": "https://github.com/playfulsparkle/playful-sparkle-before-after-slider/issues"
 	}
 }

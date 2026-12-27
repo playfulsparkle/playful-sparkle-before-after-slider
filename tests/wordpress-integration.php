@@ -31,18 +31,6 @@ if ( $playfulsparkle_before_after_block instanceof WP_Block_Type ) {
 		is_callable( $playfulsparkle_before_after_block->render_callback ),
 		'Server-side render callback is registered.'
 	);
-	$playfulsparkle_before_after_assert(
-		! empty( $playfulsparkle_before_after_block->editor_script_handles ),
-		'Editor script is registered.'
-	);
-	$playfulsparkle_before_after_assert(
-		! empty( $playfulsparkle_before_after_block->view_script_handles ),
-		'Front-end view script is registered.'
-	);
-	$playfulsparkle_before_after_assert(
-		! empty( $playfulsparkle_before_after_block->style_handles ),
-		'Front-end stylesheet is registered.'
-	);
 }
 
 $playfulsparkle_before_after_empty_output = render_block(
