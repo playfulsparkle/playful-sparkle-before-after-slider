@@ -1,1 +1,1 @@
-{"version":2,"defects":[],"times":{"ClampNumberTest::test_clamps_numeric_values_to_supported_range":0.009,"ClampNumberTest::test_returns_fallback_for_invalid_values":0,"ClampNumberTest::test_supports_custom_minimum_and_maximum":0}}
+{"version":2,"defects":[],"times":{"ClampNumberTest::test_clamps_numeric_values_to_supported_range":0.01,"ClampNumberTest::test_returns_fallback_for_invalid_values":0,"ClampNumberTest::test_supports_custom_minimum_and_maximum":0}}
