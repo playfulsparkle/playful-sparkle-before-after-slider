@@ -21,7 +21,6 @@ import {
 	ToggleControl,
 } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
-import { useEffect, useState } from '@wordpress/element';
 import { getDiagonalGeometry } from './geometry';
 
 const DEFAULTS = {
@@ -78,36 +77,12 @@ function ImageDisplaySettings( {
 	imageUrl,
 	sizeOptions,
 	onSizeChange,
-	onAspectRatioChange,
 	onScaleChange,
 	onFocalPointChange,
 	controlKey,
 } ) {
-	const [ draftAspectRatio, setDraftAspectRatio ] = useState( aspectRatio );
-	const [ draftScale, setDraftScale ] = useState( scale );
-
-	useEffect( () => {
-		setDraftAspectRatio( aspectRatio );
-	}, [ aspectRatio ] );
-
-	useEffect( () => {
-		setDraftScale( scale );
-	}, [ scale ] );
-
-	const updateAspectRatio = ( value ) => {
-		setDraftAspectRatio( value );
-		onAspectRatioChange( value );
-	};
-
-	const updateScale = ( value ) => {
-		setDraftScale( value );
-		onScaleChange( value );
-	};
-
-	const visibleAspectRatio = draftAspectRatio || 'original';
-	const visibleScale = draftScale || 'cover';
-	const hasVisibleAspectRatio = visibleAspectRatio !== 'original';
-	const focalPointKey = `${ controlKey }-${ imageUrl }-${ visibleAspectRatio }`;
+	const hasAspectRatio = aspectRatio !== 'original';
+	const focalPointKey = `${ controlKey }-${ imageUrl }-${ aspectRatio }`;
 
 	return (
 		<>
@@ -125,26 +100,15 @@ function ImageDisplaySettings( {
 					'playful-sparkle-before-after-slider'
 				) }
 			/>
-			<SelectControl
-				label={ __(
-					'Aspect ratio',
-					'playful-sparkle-before-after-slider'
-				) }
-				key={ `${ controlKey }-aspect-ratio-${ visibleAspectRatio }` }
-				value={ visibleAspectRatio }
-				options={ ASPECT_RATIOS }
-				onChange={ updateAspectRatio }
-			/>
-			{ hasVisibleAspectRatio && (
+			{ hasAspectRatio && (
 				<>
 					<RadioControl
-						key={ `${ controlKey }-scale-${ visibleAspectRatio }` }
 						label={ __(
 							'Scale',
 							'playful-sparkle-before-after-slider'
 						) }
-						selected={ visibleScale }
-						onChange={ updateScale }
+						selected={ scale }
+						onChange={ onScaleChange }
 						help={ __(
 							'Choose how the image fills the selected aspect ratio.',
 							'playful-sparkle-before-after-slider'
@@ -261,8 +225,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		sizeSlug,
 		beforeSizeSlug,
 		afterSizeSlug,
-		beforeAspectRatio,
-		afterAspectRatio,
+		aspectRatio,
 		beforeScale,
 		afterScale,
 		beforeFocalLeft,
@@ -306,6 +269,8 @@ export default function Edit( { attributes, setAttributes } ) {
 	];
 	const beforeEffectiveSizeSlug = beforeSizeSlug || sizeSlug || 'large';
 	const afterEffectiveSizeSlug = afterSizeSlug || sizeSlug || 'large';
+
+	const effectiveAspectRatio = aspectRatio || 'original';
 
 	// RangeControl passes undefined when reset; fall back to the default.
 	const setNumber = ( key ) => ( value ) =>
@@ -379,6 +344,17 @@ export default function Edit( { attributes, setAttributes } ) {
 						margin: '20px 0',
 					} }
 				/>
+				<SelectControl
+					label={ __(
+						'Aspect ratio',
+						'playful-sparkle-before-after-slider'
+					) }
+					value={ effectiveAspectRatio }
+					options={ ASPECT_RATIOS }
+					onChange={ ( value ) =>
+						setAttributes( { aspectRatio: value } )
+					}
+				/>
 				<ToggleControl
 					label={ __(
 						'Lazy load images',
@@ -412,7 +388,7 @@ export default function Edit( { attributes, setAttributes } ) {
 				<ImageDisplaySettings
 					key="before-image-settings"
 					sizeSlug={ beforeEffectiveSizeSlug }
-					aspectRatio={ beforeAspectRatio || 'original' }
+					aspectRatio={ effectiveAspectRatio }
 					scale={ beforeScale || 'cover' }
 					focalLeft={ beforeFocalLeft ?? 50 }
 					focalTop={ beforeFocalTop ?? 50 }
@@ -421,12 +397,6 @@ export default function Edit( { attributes, setAttributes } ) {
 					controlKey="before"
 					onSizeChange={ ( value ) =>
 						setAttributes( { beforeSizeSlug: value } )
-					}
-					onAspectRatioChange={ ( value ) =>
-						setAttributes( {
-							beforeAspectRatio: value,
-							afterAspectRatio: value,
-						} )
 					}
 					onScaleChange={ ( value ) =>
 						setAttributes( { beforeScale: value } )
@@ -450,7 +420,7 @@ export default function Edit( { attributes, setAttributes } ) {
 				<ImageDisplaySettings
 					key="after-image-settings"
 					sizeSlug={ afterEffectiveSizeSlug }
-					aspectRatio={ afterAspectRatio || 'original' }
+					aspectRatio={ effectiveAspectRatio }
 					scale={ afterScale || 'cover' }
 					focalLeft={ afterFocalLeft ?? 50 }
 					focalTop={ afterFocalTop ?? 50 }
@@ -459,12 +429,6 @@ export default function Edit( { attributes, setAttributes } ) {
 					controlKey="after"
 					onSizeChange={ ( value ) =>
 						setAttributes( { afterSizeSlug: value } )
-					}
-					onAspectRatioChange={ ( value ) =>
-						setAttributes( {
-							beforeAspectRatio: value,
-							afterAspectRatio: value,
-						} )
 					}
 					onScaleChange={ ( value ) =>
 						setAttributes( { afterScale: value } )
@@ -847,10 +811,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		'--ps-ba-label-color': labelTextColor,
 		'--ps-ba-label-background': labelBackgroundColor,
 	};
-	// Both images share one frame, so there is only one effective ratio.
-	const frameAspectRatio =
-		getAspectRatioCss( afterAspectRatio ) ||
-		getAspectRatioCss( beforeAspectRatio );
+	const frameAspectRatio = getAspectRatioCss( effectiveAspectRatio );
 	const beforeImageStyle = frameAspectRatio
 		? {
 				objectFit: beforeScale || 'cover',

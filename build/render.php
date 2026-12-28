@@ -139,17 +139,15 @@ $playfulsparkle_before_after_aspect_css = static function ( $value ) {
 	}, $allowed ), true ) ? str_replace( '-', ' / ', sanitize_key( str_replace( ':', '-', $value ) ) ) : '';
 };
 
-$playfulsparkle_before_after_before_aspect = $playfulsparkle_before_after_aspect_css( $attributes['beforeAspectRatio'] ?? 'original' );
-$playfulsparkle_before_after_after_aspect = $playfulsparkle_before_after_aspect_css( $attributes['afterAspectRatio'] ?? 'original' );
+// One ratio for both images.
+$playfulsparkle_before_after_aspect_raw = $attributes['aspectRatio'] ?? '';
+$playfulsparkle_before_after_aspect = $playfulsparkle_before_after_aspect_css( $playfulsparkle_before_after_aspect_raw );
 $playfulsparkle_before_after_before_scale = isset( $attributes['beforeScale'] ) && 'contain' === sanitize_key( $attributes['beforeScale'] ) ? 'contain' : 'cover';
 $playfulsparkle_before_after_after_scale = isset( $attributes['afterScale'] ) && 'contain' === sanitize_key( $attributes['afterScale'] ) ? 'contain' : 'cover';
 $playfulsparkle_before_after_before_focal_left = playfulsparkle_before_after_slider_clamp_number( $attributes['beforeFocalLeft'] ?? 50, 0, 100, 50 );
 $playfulsparkle_before_after_before_focal_top = playfulsparkle_before_after_slider_clamp_number( $attributes['beforeFocalTop'] ?? 50, 0, 100, 50 );
 $playfulsparkle_before_after_after_focal_left = playfulsparkle_before_after_slider_clamp_number( $attributes['afterFocalLeft'] ?? 50, 0, 100, 50 );
 $playfulsparkle_before_after_after_focal_top = playfulsparkle_before_after_slider_clamp_number( $attributes['afterFocalTop'] ?? 50, 0, 100, 50 );
-
-// Both images share one frame, so there is only one effective ratio.
-$playfulsparkle_before_after_frame_aspect = $playfulsparkle_before_after_after_aspect ? $playfulsparkle_before_after_after_aspect : $playfulsparkle_before_after_before_aspect;
 
 // The "after" image sits in the normal flow and defines the height.
 $playfulsparkle_before_after_after_img = wp_get_attachment_image(
@@ -162,8 +160,8 @@ $playfulsparkle_before_after_after_img = wp_get_attachment_image(
 			'class' => 'ps-ba__img ps-ba__img--after',
 			'alt'   => $playfulsparkle_before_after_alt,
 			'style' => trim(
-				( $playfulsparkle_before_after_frame_aspect ? 'aspect-ratio:' . esc_attr( $playfulsparkle_before_after_frame_aspect ) . ';' : '' ) .
-				( $playfulsparkle_before_after_frame_aspect
+				( $playfulsparkle_before_after_aspect ? 'aspect-ratio:' . esc_attr( $playfulsparkle_before_after_aspect ) . ';' : '' ) .
+				( $playfulsparkle_before_after_aspect
 					? 'object-fit:' . esc_attr( $playfulsparkle_before_after_after_scale ) . ';object-position:' .
 						esc_attr( rtrim( rtrim( number_format( $playfulsparkle_before_after_after_focal_left, 2, '.', '' ), '0' ), '.' ) . '% ' . rtrim( rtrim( number_format( $playfulsparkle_before_after_after_focal_top, 2, '.', '' ), '0' ), '.' ) . '%' ) . ';'
 					: '' )
@@ -183,7 +181,7 @@ $playfulsparkle_before_after_before_img = wp_get_attachment_image(
 			'class' => 'ps-ba__img ps-ba__img--before',
 			'alt'   => '',
 			'style' => trim(
-				( $playfulsparkle_before_after_frame_aspect
+				( $playfulsparkle_before_after_aspect
 					? 'object-fit:' . esc_attr( $playfulsparkle_before_after_before_scale ) . ';object-position:' .
 						esc_attr( rtrim( rtrim( number_format( $playfulsparkle_before_after_before_focal_left, 2, '.', '' ), '0' ), '.' ) . '% ' . rtrim( rtrim( number_format( $playfulsparkle_before_after_before_focal_top, 2, '.', '' ), '0' ), '.' ) . '%' ) . ';'
 					: '' ) .

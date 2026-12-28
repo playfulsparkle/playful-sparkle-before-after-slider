@@ -8,9 +8,8 @@ msgstr ""
 "Language-Team: Playful Sparkle <hello@playfulsparkle.com>\n"
 "Language: hu_HU\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-27 19:52+0100\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"POT-Creation-Date: 2026-12-27 18:50+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-28T11:49:34+00:00\n"
 "Project-Id-Version: Playful Sparkle Before/After Slider 1.0.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/playful-sparkle-before-after-slider\n"
 "X-Domain: playful-sparkle-before-after-slider\n"
@@ -19,7 +18,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: playful-sparkle-before-after-slider.php:3
 msgid "Playful Sparkle Before/After Slider"
-msgstr "Playful Sparkle Előtte-utána csúszka"
+msgstr "Playful Sparkle Előtte/Utána csúszka"
 
 #. Plugin URI of the plugin
 #: playful-sparkle-before-after-slider.php:10
@@ -29,7 +28,7 @@ msgstr "https://github.com/playfulsparkle/playful-sparkle-before-after-slider"
 #. Description of the plugin
 #: playful-sparkle-before-after-slider.php:4
 msgid "An accessible before/after image comparison block with mouse, touch, pen and keyboard controls."
-msgstr "Akadálymentes kép-összehasonlító blokk egérrel, érintéssel, tollal és billentyűzettel történő vezérléssel."
+msgstr "Akadálymentes előtte-utána kép-összehasonlító blokk egérrel, érintéssel, tollal és billentyűzettel történő vezérléssel."
 
 #. Author of the plugin
 #: playful-sparkle-before-after-slider.php:8
@@ -41,176 +40,282 @@ msgstr "Playful Sparkle"
 msgid "https://playfulsparkle.com/"
 msgstr "https://playfulsparkle.com/"
 
-#: src/render.php:168
+#: src/render.php:259
 msgid "Image comparison slider"
 msgstr "Kép-összehasonlító csúszka"
 
 #. translators: {before} and {after} are replaced with percentages; keep them unchanged.
-#: src/render.php:170
+#: src/render.php:261
 msgid "Showing {before}% before, {after}% after"
-msgstr "Előtte: {before}%, utána: {after}%"
+msgstr "Előtte {before}%, utána {after}% látható"
 
-#: src/render.php:180
+#. translators: Screen-reader instructions for operating the comparison slider with a keyboard.
+#: src/render.php:272
 msgid "Use the arrow keys, Page Up, Page Down, Home, or End to adjust the comparison."
-msgstr "A nyílbillentyűkkel, a Page Up, Page Down, Home vagy End billentyűvel módosíthatod az összehasonlítást."
+msgstr "Az összehasonlítás módosításához használd a nyílbillentyűket, valamint a Page Up, Page Down, Home és End billentyűket."
+
+#: src/edit.js:40
+msgid "Original"
+msgstr "Eredeti"
+
+#: src/edit.js:44
+msgid "Square - 1:1"
+msgstr "Négyzet – 1:1"
+
+#: src/edit.js:48
+msgid "Standard - 4:3"
+msgstr "Normál – 4:3"
+
+#: src/edit.js:52
+msgid "Portrait - 3:4"
+msgstr "Álló – 3:4"
+
+#: src/edit.js:56
+msgid "Classic Portrait - 2:3"
+msgstr "Klasszikus álló – 2:3"
+
+#: src/edit.js:63
+msgid "Wide - 16:9"
+msgstr "Széles – 16:9"
+
+#: src/edit.js:67
+msgid "Tall - 9:16"
+msgstr "Magas – 9:16"
+
+#: src/edit.js:91
+msgid "Resolution"
+msgstr "Felbontás"
+
+#: src/edit.js:98
+msgid "Select the size of the source image."
+msgstr "Válaszd ki a forráskép méretét."
+
+#: src/edit.js:106
+msgid "Scale"
+msgstr "Méretezés"
+
+#: src/edit.js:112
+msgid "Choose how the image fills the selected aspect ratio."
+msgstr "Állítsd be, hogyan jelenjen meg a kép a kiválasztott képarányon belül."
 
 #: src/edit.js:119
+msgid "Cover"
+msgstr "Kitöltés"
+
+#: src/edit.js:126
+msgid "Contain"
+msgstr "Teljes kép megjelenítése"
+
+#: src/edit.js:135
+msgid "Focal point"
+msgstr "Fókuszpont"
+
+#: src/edit.js:269
 msgid "Full Size"
 msgstr "Teljes méret"
 
-#: src/edit.js:131
+#: src/edit.js:291
+#: src/edit.js:390
 msgid "Before image"
 msgstr "Előtte állapot képe"
 
-#: src/edit.js:135
+#: src/edit.js:295
 msgid "Select before image"
 msgstr "Előtte állapot képének kiválasztása"
 
-#: src/edit.js:139
+#: src/edit.js:299
 msgid "Replace before image"
 msgstr "Előtte állapot képének cseréje"
 
-#: src/edit.js:143
+#: src/edit.js:303
 msgid "Remove before image"
 msgstr "Előtte állapot képének eltávolítása"
 
-#: src/edit.js:158
+#: src/edit.js:318
+#: src/edit.js:422
 msgid "After image"
 msgstr "Utána állapot képe"
 
-#: src/edit.js:159
+#: src/edit.js:319
 msgid "Select after image"
 msgstr "Utána állapot képének kiválasztása"
 
-#: src/edit.js:163
+#: src/edit.js:323
 msgid "Replace after image"
 msgstr "Utána állapot képének cseréje"
 
-#: src/edit.js:167
+#: src/edit.js:327
 msgid "Remove after image"
 msgstr "Utána állapot képének eltávolítása"
 
-#: src/edit.js:183
+#: src/edit.js:343
 msgid "Images"
 msgstr "Képek"
 
-#: src/edit.js:189
-msgid "Image size"
-msgstr "Képméret"
+#: src/edit.js:356
+msgid "Aspect ratio"
+msgstr "Képarány"
 
-#: src/edit.js:198
-msgid "Both images are served responsively at this size."
-msgstr "Mindkét kép reszponzívan, ebben a méretben jelenik meg."
-
-#: src/edit.js:204
+#: src/edit.js:367
 msgid "Lazy load images"
 msgstr "Képek késleltetett betöltése"
 
-#: src/edit.js:214
+#: src/edit.js:377
 msgid "Both images load when they get close to the viewport."
-msgstr "Mindkét kép akkor töltődik be, amikor a látható terület közelébe ér."
+msgstr "Mindkét kép akkor töltődik be, amikor a képek a látható terület közelébe érnek."
 
-#: src/edit.js:218
+#: src/edit.js:381
 msgid "Both images load immediately. Use this for a slider at the top of the page."
-msgstr "Mindkét kép azonnal betöltődik. Ezt a beállítást használd, ha a csúszka az oldal tetején jelenik meg."
+msgstr "Mindkét kép azonnal betöltődik. Ezt használd az oldal tetején elhelyezett csúszkánál."
 
-#: src/edit.js:227
+#: src/edit.js:454
 msgid "Description"
 msgstr "Leírás"
 
-#: src/edit.js:234
+#: src/edit.js:461
 msgid "Alt text"
 msgstr "Alternatív szöveg"
 
-#: src/edit.js:241
+#: src/edit.js:468
 msgid "One description for the whole comparison. Describe what the before and after images show. Leave empty only if the image is purely decorative."
-msgstr "Egyetlen leírás az egész összehasonlításhoz. Írd le, mi látható az előtte és az utána állapotot bemutató képeken. Csak akkor hagyd üresen, ha a képek kizárólag dekoratív célt szolgálnak."
+msgstr "Adj meg egyetlen leírást az egész összehasonlításhoz. Írd le, mi látható az előtte és az utána állapotot bemutató képeken. Csak akkor hagyd üresen, ha a képek kizárólag dekoratívak."
 
-#: src/edit.js:247
+#: src/edit.js:474
 msgid "Caption"
 msgstr "Képaláírás"
 
-#: src/edit.js:256
+#: src/edit.js:483
 msgid "Shown below the slider as a figure caption."
 msgstr "A csúszka alatt, képaláírásként jelenik meg."
 
-#: src/edit.js:264
+#: src/edit.js:491
 msgid "Slider settings"
 msgstr "Csúszka beállításai"
 
-#: src/edit.js:271
+#: src/edit.js:498
 msgid "Orientation"
 msgstr "Tájolás"
 
-#: src/edit.js:279
+#: src/edit.js:506
 msgid "Horizontal"
 msgstr "Vízszintes"
 
-#: src/edit.js:286
+#: src/edit.js:513
 msgid "Vertical"
 msgstr "Függőleges"
 
-#: src/edit.js:293
+#: src/edit.js:520
 msgid "Diagonal"
 msgstr "Átlós"
 
-#: src/edit.js:302
+#: src/edit.js:529
 msgid "Choose the direction the divider moves when dragged."
-msgstr "Válaszd ki, milyen irányba mozogjon az elválasztó, amikor elhúzod."
+msgstr "Válaszd ki, milyen irányba mozogjon az elválasztóvonal, amikor elhúzod."
 
-#: src/edit.js:308
+#: src/edit.js:535
 msgid "Starting position (%)"
-msgstr "Kezdő pozíció (%)"
+msgstr "Kezdőpozíció (%)"
 
-#: src/edit.js:312
+#: src/edit.js:539
 msgid "How much of the before image is visible on load."
-msgstr "Azt határozza meg, hogy betöltéskor a kezdeti állapotot ábrázoló kép mekkora része legyen látható."
+msgstr "Azt határozza meg, hogy betöltéskor az előtte állapotot bemutató kép mekkora része legyen látható."
 
-#: src/edit.js:324
+#: src/edit.js:551
 msgid "Border radius (px)"
-msgstr "Saroklekerekítés (px)"
+msgstr "Sarokkerekítés (px)"
 
-#: src/edit.js:336
+#: src/edit.js:563
 msgid "Drag thumb size (px)"
-msgstr "Fogantyú mérete (px)"
+msgstr "Mozgató fogantyú mérete (px)"
 
-#: src/edit.js:340
+#: src/edit.js:567
 msgid "44 px or larger is recommended for touch screens."
 msgstr "Érintőképernyőkhöz legalább 44 px-es méret ajánlott."
 
-#: src/edit.js:352
+#: src/edit.js:579
 msgid "Divider width (px)"
-msgstr "Elválasztó vonal vastagsága (px)"
+msgstr "Elválasztóvonal szélessége (px)"
 
-#: src/edit.js:366
+#: src/edit.js:591
 msgid "Handle colors"
 msgstr "Fogantyú színei"
 
-#: src/edit.js:384
+#: src/edit.js:609
 msgid "Divider and thumb"
-msgstr "Elválasztó vonal és fogantyú"
+msgstr "Elválasztóvonal és fogantyú"
 
-#: src/edit.js:401
+#: src/edit.js:626
 msgid "Arrow icon"
 msgstr "Nyíl ikon"
 
-#: src/edit.js:420
-msgid "Before/After Slider"
-msgstr "Előtte-utána csúszka"
+#: src/edit.js:636
+msgid "Labels"
+msgstr "Címkék"
 
-#: src/edit.js:424
+#: src/edit.js:640
+msgid "Show labels"
+msgstr "Címkék megjelenítése"
+
+#: src/edit.js:652
+msgid "Before label"
+msgstr "Előtte címke"
+
+#: src/edit.js:662
+msgid "Before label position"
+msgstr "Előtte címke pozíciója"
+
+#: src/edit.js:670
+#: src/edit.js:713
+msgid "Top"
+msgstr "Fent"
+
+#: src/edit.js:677
+#: src/edit.js:720
+msgid "Center"
+msgstr "Középen"
+
+#: src/edit.js:684
+#: src/edit.js:727
+msgid "Bottom"
+msgstr "Lent"
+
+#: src/edit.js:695
+msgid "After label"
+msgstr "Utána címke"
+
+#: src/edit.js:705
+msgid "After label position"
+msgstr "Utána címke pozíciója"
+
+#: src/edit.js:738
+msgid "Label colors"
+msgstr "Címkék színei"
+
+#: src/edit.js:756
+msgid "Text"
+msgstr "Szöveg"
+
+#: src/edit.js:773
+msgid "Background"
+msgstr "Háttér"
+
+#: src/edit.js:795
+msgid "Before/After Slider"
+msgstr "Előtte/Utána csúszka"
+
+#: src/edit.js:799
 msgid "Choose a before image and an after image. You can change everything else in the block sidebar."
-msgstr "Válaszd ki az előtte és az utána állapotot ábrázoló képeket. A többi beállítást a blokk oldalsávján módosíthatod."
+msgstr "Válassz ki egy képet az előtte állapotról és egy másikat az utána állapotról. A többi beállítást a blokk oldalsávjában módosíthatod."
 
 #: src/block.json
 msgctxt "block title"
 msgid "Before/After Slider"
-msgstr "Előtte-utána csúszka"
+msgstr "Előtte/Utána csúszka"
 
 #: src/block.json
 msgctxt "block description"
 msgid "Compare two images with an accessible draggable slider."
-msgstr "Hasonlíts össze két képet egy akadálymentes, húzható csúszkával."
+msgstr "Hasonlíts össze két képet egy akadálymentes, húzható csúszka segítségével."
 
 #: src/block.json
 msgctxt "block keyword"
@@ -230,7 +335,7 @@ msgstr "összehasonlítás"
 #: src/block.json
 msgctxt "block keyword"
 msgid "comparison"
-msgstr "képösszehasonlítás"
+msgstr "kép-összehasonlítás"
 
 #: src/block.json
 msgctxt "block keyword"

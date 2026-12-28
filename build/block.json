@@ -64,13 +64,9 @@
       "type": "string",
       "default": ""
     },
-    "beforeAspectRatio": {
+    "aspectRatio": {
       "type": "string",
-      "default": "original"
-    },
-    "afterAspectRatio": {
-      "type": "string",
-      "default": "original"
+      "default": ""
     },
     "beforeScale": {
       "type": "string",
