@@ -89,3 +89,58 @@ function playfulsparkle_before_after_register_block() {
 	}
 }
 add_action( 'init', 'playfulsparkle_before_after_register_block', 10 );
+
+/**
+ * Render the Before/After Slider through a shortcode.
+ *
+ * This provides a page-builder-independent integration path for Elementor,
+ * Divi, WPBakery, Bricks, Beaver Builder, and other editors that accept
+ * WordPress shortcodes.
+ *
+ * @param array<string, string> $attributes Shortcode attributes.
+ * @return string Rendered slider markup.
+ */
+function playfulsparkle_before_after_slider_shortcode( $attributes ) {
+	$attributes = is_array( $attributes ) ? $attributes : array();
+
+	$before_id = absint( $attributes['before_id'] ?? $attributes['beforeId'] ?? $attributes['before'] ?? 0 );
+	$after_id  = absint( $attributes['after_id'] ?? $attributes['afterId'] ?? $attributes['after'] ?? 0 );
+
+	$boolean_attribute = static function ( $value, $default ) {
+		if ( null === $value ) {
+			return $default;
+		}
+		if ( is_bool( $value ) ) {
+			return $value;
+		}
+
+		return in_array( strtolower( trim( (string) $value ) ), array( '1', 'true', 'yes', 'on' ), true );
+	};
+
+	$block_attributes = array(
+		'beforeId'     => $before_id,
+		'afterId'      => $after_id,
+		'alt'          => sanitize_text_field( $attributes['alt'] ?? '' ),
+		'caption'      => sanitize_text_field( $attributes['caption'] ?? '' ),
+		'sizeSlug'     => sanitize_key( $attributes['size_slug'] ?? $attributes['sizeSlug'] ?? 'large' ),
+		'lazyLoad'     => $boolean_attribute( $attributes['lazy_load'] ?? $attributes['lazyLoad'] ?? null, true ),
+		'orientation'  => sanitize_key( $attributes['orientation'] ?? 'horizontal' ),
+		'position'     => is_numeric( $attributes['position'] ?? null ) ? (float) $attributes['position'] : 50,
+		'borderRadius' => is_numeric( $attributes['border_radius'] ?? $attributes['borderRadius'] ?? null ) ? (float) ( $attributes['border_radius'] ?? $attributes['borderRadius'] ) : 0,
+		'thumbSize'    => is_numeric( $attributes['thumb_size'] ?? $attributes['thumbSize'] ?? null ) ? (float) ( $attributes['thumb_size'] ?? $attributes['thumbSize'] ) : 44,
+		'dividerWidth' => is_numeric( $attributes['divider_width'] ?? $attributes['dividerWidth'] ?? null ) ? (float) ( $attributes['divider_width'] ?? $attributes['dividerWidth'] ) : 3,
+		'handleColor'  => sanitize_hex_color( $attributes['handle_color'] ?? $attributes['handleColor'] ?? '' ) ?: '#ffffff',
+		'iconColor'    => sanitize_hex_color( $attributes['icon_color'] ?? $attributes['iconColor'] ?? '' ) ?: '#1e1e1e',
+	);
+
+	return render_block(
+		array(
+			'blockName'     => 'playfulsparkle/before-after-slider',
+			'attrs'         => $block_attributes,
+			'innerBlocks'   => array(),
+			'innerHTML'     => '',
+			'innerContent'  => array(),
+		)
+	);
+}
+add_shortcode( 'playful-sparkle-before-after-slider', 'playfulsparkle_before_after_slider_shortcode' );

@@ -298,4 +298,21 @@ import { cancelPendingPointerUpdate } from './pointer-lifecycle';
 	} else {
 		initAll();
 	}
+
+	// Page builders and themes may insert sliders through AJAX or preview
+	// updates after the initial DOMContentLoaded event.
+	if ( window.MutationObserver ) {
+		const observer = new window.MutationObserver( ( mutations ) => {
+			for ( const mutation of mutations ) {
+				if ( mutation.addedNodes.length ) {
+					initAll();
+					break;
+				}
+			}
+		} );
+		observer.observe( document.documentElement, {
+			childList: true,
+			subtree: true,
+		} );
+	}
 } )();

@@ -51,6 +51,11 @@ $playfulsparkle_before_after_assert(
 	'Block renders no markup when the two required images are missing.'
 );
 
+$playfulsparkle_before_after_assert(
+	shortcode_exists( 'playful-sparkle-before-after-slider' ),
+	'The primary page-builder shortcode is registered.'
+);
+
 require_once ABSPATH . 'wp-admin/includes/image.php';
 
 $playfulsparkle_before_after_uploads = wp_upload_dir();

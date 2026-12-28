@@ -34,6 +34,19 @@ Features:
 4. Select the before and after images.
 5. Adjust the comparison settings and publish the page.
 
+== Page Builder Compatibility ==
+
+The plugin is a native Gutenberg block and can also be embedded in Elementor,
+Divi, WPBakery, Bricks, and Beaver Builder through their shortcode or HTML
+modules.
+
+Example:
+
+[playful-sparkle-before-after-slider before_id="123" after_id="456" orientation="horizontal" position="50"]
+
+Optional attributes include alt, caption, size_slug, lazy_load, orientation, position,
+border_radius, thumb_size, divider_width, handle_color, and icon_color.
+
 == Block Settings ==
 
 * Before image: The first image in the comparison.

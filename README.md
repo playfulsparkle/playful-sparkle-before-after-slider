@@ -26,6 +26,31 @@ Create accessible before-and-after image comparisons in a responsive Gutenberg b
 4. Select the before and after images.
 5. Adjust the comparison settings and publish the page.
 
+## Page builder compatibility
+
+The plugin is a native Gutenberg block and can also be embedded in page
+builders that support WordPress shortcodes:
+
+| Builder | Integration |
+| --- | --- |
+| Elementor | Use a Shortcode widget. |
+| Gutenberg | Insert the Before/After Slider block directly. |
+| Divi | Insert a Code or Text module and use the shortcode. |
+| WPBakery | Insert a Text Block or Raw HTML-like shortcode element. |
+| Bricks | Insert a Shortcode element or use PHP/shortcode rendering. |
+| Beaver Builder | Insert an HTML module or a shortcode-enabled text module. |
+
+Example:
+
+```text
+[playful-sparkle-before-after-slider before_id="123" after_id="456" orientation="horizontal" position="50"]
+```
+
+Image IDs must reference the WordPress Media Library. Optional attributes include `alt`,
+`caption`, `size_slug`, `lazy_load`, `orientation`, `position`,
+`border_radius`, `thumb_size`, `divider_width`, `handle_color`, and
+`icon_color`.
+
 ## Block settings
 
 | Setting           | Description                                                            |
