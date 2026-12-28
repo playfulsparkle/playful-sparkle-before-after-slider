@@ -12,6 +12,10 @@
 	background: #f0f0f1;
 }
 
+.ps-ba__img--before {
+	background-color: #f0f0f1;
+}
+
 .ps-ba-picker__actions {
 	display: flex;
 	flex-wrap: wrap;
