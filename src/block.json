@@ -39,7 +39,14 @@
 		"thumbSize": { "type": "number", "default": 44 },
 		"dividerWidth": { "type": "number", "default": 3 },
 		"handleColor": { "type": "string", "default": "#ffffff" },
-		"iconColor": { "type": "string", "default": "#1e1e1e" }
+		"iconColor": { "type": "string", "default": "#1e1e1e" },
+		"labelsEnabled": { "type": "boolean", "default": false },
+		"beforeLabel": { "type": "string", "default": "" },
+		"afterLabel": { "type": "string", "default": "" },
+		"beforeLabelPosition": { "type": "string", "default": "top" },
+		"afterLabelPosition": { "type": "string", "default": "top" },
+		"labelTextColor": { "type": "string", "default": "#ffffff" },
+		"labelBackgroundColor": { "type": "string", "default": "#000000" }
 	},
 	"editorScript": "file:./index.js",
 	"editorStyle": "file:./index.css",

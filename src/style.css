@@ -134,6 +134,43 @@
 	height: 60%;
 }
 
+.ps-ba__label {
+	position: absolute;
+	z-index: 3;
+	box-sizing: border-box;
+	max-width: calc(100% - 32px);
+	padding: 0.35em 0.65em;
+	border-radius: 3px;
+	background: var(--ps-ba-label-background, #000);
+	color: var(--ps-ba-label-color, #fff);
+	font-size: 0.875em;
+	font-weight: 600;
+	line-height: 1.25;
+	pointer-events: none;
+	overflow-wrap: anywhere;
+}
+
+.ps-ba__label--before {
+	inset-inline-start: 16px;
+}
+
+.ps-ba__label--after {
+	inset-inline-end: 16px;
+}
+
+.ps-ba__label--top {
+	top: 16px;
+}
+
+.ps-ba__label--center {
+	top: 50%;
+	translate: 0 -50%;
+}
+
+.ps-ba__label--bottom {
+	bottom: 16px;
+}
+
 /* Two-tone focus ring: visible on both light and dark photos. */
 .ps-ba__handle:focus-visible {
 	box-shadow:

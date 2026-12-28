@@ -112,6 +112,13 @@ if ( 2 === count( $playfulsparkle_before_after_ids ) ) {
 				'dividerWidth' => 3,
 				'handleColor'  => '#ffffff',
 				'iconColor'    => '#1e1e1e',
+				'labelsEnabled'       => true,
+				'beforeLabel'         => 'Before',
+				'afterLabel'          => 'After',
+				'beforeLabelPosition' => 'bottom',
+				'afterLabelPosition'  => 'top',
+				'labelTextColor'      => '#ffffff',
+				'labelBackgroundColor' => '#000000',
 			),
 			'innerBlocks'  => array(),
 			'innerHTML'    => '',
@@ -142,6 +149,16 @@ if ( 2 === count( $playfulsparkle_before_after_ids ) ) {
 	$playfulsparkle_before_after_assert(
 		false !== strpos( $playfulsparkle_before_after_output, 'Integration test caption.' ),
 		'The optional caption is rendered.'
+	);
+	$playfulsparkle_before_after_assert(
+		false !== strpos( $playfulsparkle_before_after_output, 'ps-ba__label--before ps-ba__label--bottom' ) &&
+		false !== strpos( $playfulsparkle_before_after_output, '>Before</span>' ),
+		'The before label and bottom position are rendered.'
+	);
+	$playfulsparkle_before_after_assert(
+		false !== strpos( $playfulsparkle_before_after_output, 'ps-ba__label--after ps-ba__label--top' ) &&
+		false !== strpos( $playfulsparkle_before_after_output, '>After</span>' ),
+		'The after label and top position are rendered.'
 	);
 	$playfulsparkle_before_after_assert(
 		false !== strpos( $playfulsparkle_before_after_output, 'ps-ba__instructions' ) &&

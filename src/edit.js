@@ -15,6 +15,7 @@ import {
 	RangeControl,
 	SelectControl,
 	TextareaControl,
+	TextControl,
 	ToggleControl,
 } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
@@ -27,6 +28,8 @@ const DEFAULTS = {
 	dividerWidth: 3,
 	handleColor: '#ffffff',
 	iconColor: '#1e1e1e',
+	labelTextColor: '#ffffff',
+	labelBackgroundColor: '#000000',
 };
 
 function ImagePicker( {
@@ -101,6 +104,13 @@ export default function Edit( { attributes, setAttributes } ) {
 		dividerWidth,
 		handleColor,
 		iconColor,
+		labelsEnabled,
+		beforeLabel,
+		afterLabel,
+		beforeLabelPosition,
+		afterLabelPosition,
+		labelTextColor,
+		labelBackgroundColor,
 	} = attributes;
 
 	const blockProps = useBlockProps();
@@ -362,6 +372,155 @@ export default function Edit( { attributes, setAttributes } ) {
 				/>
 			</PanelBody>
 
+			<PanelBody
+				title={ __( 'Labels', 'playful-sparkle-before-after-slider' ) }
+				initialOpen={ false }
+			>
+				<ToggleControl
+					label={ __(
+						'Show labels',
+						'playful-sparkle-before-after-slider'
+					) }
+					checked={ labelsEnabled }
+					onChange={ ( value ) =>
+						setAttributes( { labelsEnabled: value } )
+					}
+				/>
+				{ labelsEnabled && (
+					<>
+						<TextControl
+							label={ __(
+								'Before label',
+								'playful-sparkle-before-after-slider'
+							) }
+							value={ beforeLabel }
+							onChange={ ( value ) =>
+								setAttributes( { beforeLabel: value } )
+							}
+						/>
+						<SelectControl
+							label={ __(
+								'Before label position',
+								'playful-sparkle-before-after-slider'
+							) }
+							value={ beforeLabelPosition }
+							options={ [
+								{
+									value: 'top',
+									label: __(
+										'Top',
+										'playful-sparkle-before-after-slider'
+									),
+								},
+								{
+									value: 'center',
+									label: __(
+										'Center',
+										'playful-sparkle-before-after-slider'
+									),
+								},
+								{
+									value: 'bottom',
+									label: __(
+										'Bottom',
+										'playful-sparkle-before-after-slider'
+									),
+								},
+							] }
+							onChange={ ( value ) =>
+								setAttributes( { beforeLabelPosition: value } )
+							}
+						/>
+						<TextControl
+							label={ __(
+								'After label',
+								'playful-sparkle-before-after-slider'
+							) }
+							value={ afterLabel }
+							onChange={ ( value ) =>
+								setAttributes( { afterLabel: value } )
+							}
+						/>
+						<SelectControl
+							label={ __(
+								'After label position',
+								'playful-sparkle-before-after-slider'
+							) }
+							value={ afterLabelPosition }
+							options={ [
+								{
+									value: 'top',
+									label: __(
+										'Top',
+										'playful-sparkle-before-after-slider'
+									),
+								},
+								{
+									value: 'center',
+									label: __(
+										'Center',
+										'playful-sparkle-before-after-slider'
+									),
+								},
+								{
+									value: 'bottom',
+									label: __(
+										'Bottom',
+										'playful-sparkle-before-after-slider'
+									),
+								},
+							] }
+							onChange={ ( value ) =>
+								setAttributes( { afterLabelPosition: value } )
+							}
+						/>
+						<PanelColorSettings
+							title={ __(
+								'Label colors',
+								'playful-sparkle-before-after-slider'
+							) }
+							initialOpen={ false }
+							colorSettings={ [
+								{
+									value: labelTextColor,
+									onChange: ( color ) =>
+										setAttributes( {
+											labelTextColor:
+												typeof color === 'string' &&
+												/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(
+													color
+												)
+													? color
+													: DEFAULTS.labelTextColor,
+										} ),
+									label: __(
+										'Text',
+										'playful-sparkle-before-after-slider'
+									),
+								},
+								{
+									value: labelBackgroundColor,
+									onChange: ( color ) =>
+										setAttributes( {
+											labelBackgroundColor:
+												typeof color === 'string' &&
+												/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(
+													color
+												)
+													? color
+													: DEFAULTS.labelBackgroundColor,
+										} ),
+									label: __(
+										'Background',
+										'playful-sparkle-before-after-slider'
+									),
+								},
+							] }
+						/>
+					</>
+				) }
+			</PanelBody>
+
 			<PanelColorSettings
 				title={ __(
 					'Handle colors',
@@ -441,6 +600,8 @@ export default function Edit( { attributes, setAttributes } ) {
 		'--ps-ba-line': `${ dividerWidth }px`,
 		'--ps-ba-color': handleColor,
 		'--ps-ba-icon': iconColor,
+		'--ps-ba-label-color': labelTextColor,
+		'--ps-ba-label-background': labelBackgroundColor,
 	};
 	const diagonalGeometry = getDiagonalGeometry( position );
 	let lineCoordinates;
@@ -479,6 +640,22 @@ export default function Edit( { attributes, setAttributes } ) {
 								: undefined
 						}
 					/>
+					{ labelsEnabled && beforeLabel?.trim() && (
+						<span
+							className={ `ps-ba__label ps-ba__label--before ps-ba__label--${ beforeLabelPosition }` }
+							aria-hidden="true"
+						>
+							{ beforeLabel }
+						</span>
+					) }
+					{ labelsEnabled && afterLabel?.trim() && (
+						<span
+							className={ `ps-ba__label ps-ba__label--after ps-ba__label--${ afterLabelPosition }` }
+							aria-hidden="true"
+						>
+							{ afterLabel }
+						</span>
+					) }
 					<svg
 						className="ps-ba__line"
 						viewBox="0 0 100 100"

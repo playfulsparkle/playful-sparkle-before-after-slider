@@ -131,6 +131,13 @@ function playfulsparkle_before_after_slider_shortcode( $attributes ) {
 		'dividerWidth' => is_numeric( $attributes['divider_width'] ?? $attributes['dividerWidth'] ?? null ) ? (float) ( $attributes['divider_width'] ?? $attributes['dividerWidth'] ) : 3,
 		'handleColor'  => sanitize_hex_color( $attributes['handle_color'] ?? $attributes['handleColor'] ?? '' ) ?: '#ffffff',
 		'iconColor'    => sanitize_hex_color( $attributes['icon_color'] ?? $attributes['iconColor'] ?? '' ) ?: '#1e1e1e',
+		'labelsEnabled'       => $boolean_attribute( $attributes['labels_enabled'] ?? $attributes['labelsEnabled'] ?? null, false ),
+		'beforeLabel'         => sanitize_text_field( $attributes['before_label'] ?? $attributes['beforeLabel'] ?? '' ),
+		'afterLabel'          => sanitize_text_field( $attributes['after_label'] ?? $attributes['afterLabel'] ?? '' ),
+		'beforeLabelPosition' => sanitize_key( $attributes['before_label_position'] ?? $attributes['beforeLabelPosition'] ?? 'top' ),
+		'afterLabelPosition'  => sanitize_key( $attributes['after_label_position'] ?? $attributes['afterLabelPosition'] ?? 'top' ),
+		'labelTextColor'      => sanitize_hex_color( $attributes['label_text_color'] ?? $attributes['labelTextColor'] ?? '' ) ?: '#ffffff',
+		'labelBackgroundColor' => sanitize_hex_color( $attributes['label_background_color'] ?? $attributes['labelBackgroundColor'] ?? '' ) ?: '#000000',
 	);
 
 	return render_block(

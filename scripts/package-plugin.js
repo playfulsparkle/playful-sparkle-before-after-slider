@@ -99,11 +99,19 @@ function copyPluginFiles() {
 
 	for ( const relativeDirectory of [ 'build' ] ) {
 		const source = path.join( root, relativeDirectory );
-		if ( ! fs.existsSync( source ) || ! fs.statSync( source ).isDirectory() ) {
-			fail( `Required installation directory is missing: ${ relativeDirectory }` );
+		if (
+			! fs.existsSync( source ) ||
+			! fs.statSync( source ).isDirectory()
+		) {
+			fail(
+				`Required installation directory is missing: ${ relativeDirectory }`
+			);
 		}
 
-		copyDirectory( source, path.join( pluginDirectory, relativeDirectory ) );
+		copyDirectory(
+			source,
+			path.join( pluginDirectory, relativeDirectory )
+		);
 	}
 
 	const languagesDirectory = path.join( root, 'languages' );

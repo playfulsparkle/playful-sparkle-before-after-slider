@@ -17,7 +17,9 @@ const excludedDirectories = new Set( [
 function findPhpFiles( directory ) {
 	const files = [];
 
-	for ( const entry of fs.readdirSync( directory, { withFileTypes: true } ) ) {
+	for ( const entry of fs.readdirSync( directory, {
+		withFileTypes: true,
+	} ) ) {
 		if ( entry.isDirectory() && ! excludedDirectories.has( entry.name ) ) {
 			files.push( ...findPhpFiles( path.join( directory, entry.name ) ) );
 		} else if ( entry.isFile() && entry.name.endsWith( '.php' ) ) {
@@ -38,7 +40,9 @@ for ( const file of phpFiles ) {
 	} );
 
 	if ( result.error ) {
-		process.stderr.write( `Unable to run PHP: ${ result.error.message }\n` );
+		process.stderr.write(
+			`Unable to run PHP: ${ result.error.message }\n`
+		);
 		process.exit( 1 );
 	}
 
@@ -52,5 +56,7 @@ if ( failed ) {
 	process.stderr.write( 'PHP syntax validation failed.\n' );
 	process.exitCode = 1;
 } else {
-	process.stdout.write( `PHP syntax validation passed (${ phpFiles.length } files).\n` );
+	process.stdout.write(
+		`PHP syntax validation passed (${ phpFiles.length } files).\n`
+	);
 }

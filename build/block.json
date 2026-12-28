@@ -87,6 +87,34 @@
     "iconColor": {
       "type": "string",
       "default": "#1e1e1e"
+    },
+    "labelsEnabled": {
+      "type": "boolean",
+      "default": false
+    },
+    "beforeLabel": {
+      "type": "string",
+      "default": ""
+    },
+    "afterLabel": {
+      "type": "string",
+      "default": ""
+    },
+    "beforeLabelPosition": {
+      "type": "string",
+      "default": "top"
+    },
+    "afterLabelPosition": {
+      "type": "string",
+      "default": "top"
+    },
+    "labelTextColor": {
+      "type": "string",
+      "default": "#ffffff"
+    },
+    "labelBackgroundColor": {
+      "type": "string",
+      "default": "#000000"
     }
   },
   "editorScript": "file:./index.js",
