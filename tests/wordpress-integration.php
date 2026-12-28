@@ -104,6 +104,16 @@ if ( 2 === count( $playfulsparkle_before_after_ids ) ) {
 				'alt'          => 'A test description of the image comparison.',
 				'caption'      => 'Integration test caption.',
 				'sizeSlug'     => 'full',
+				'beforeSizeSlug' => 'full',
+				'afterSizeSlug'  => 'large',
+				'beforeAspectRatio' => '2:3',
+				'afterAspectRatio'  => '16:9',
+				'beforeScale'  => 'contain',
+				'afterScale'   => 'cover',
+				'beforeFocalLeft' => 25,
+				'beforeFocalTop'  => 75,
+				'afterFocalLeft'  => 60,
+				'afterFocalTop'   => 40,
 				'lazyLoad'     => true,
 				'orientation'  => 'diagonal',
 				'position'     => 35,
@@ -159,6 +169,11 @@ if ( 2 === count( $playfulsparkle_before_after_ids ) ) {
 		false !== strpos( $playfulsparkle_before_after_output, 'ps-ba__label--after ps-ba__label--top' ) &&
 		false !== strpos( $playfulsparkle_before_after_output, '>After</span>' ),
 		'The after label and top position are rendered.'
+	);
+	$playfulsparkle_before_after_assert(
+		false !== strpos( $playfulsparkle_before_after_output, 'object-fit:contain' ) &&
+		false !== strpos( $playfulsparkle_before_after_output, 'object-position:25% 75%' ),
+		'Separate before-image display settings are rendered.'
 	);
 	$playfulsparkle_before_after_assert(
 		false !== strpos( $playfulsparkle_before_after_output, 'ps-ba__instructions' ) &&

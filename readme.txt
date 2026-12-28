@@ -45,7 +45,7 @@ Example:
 
 [playful-sparkle-before-after-slider before_id="123" after_id="456" orientation="horizontal" position="50"]
 
-Optional attributes include alt, caption, size_slug, lazy_load, orientation, position,
+Optional attributes include alt, caption, lazy_load, orientation, position,
 border_radius, thumb_size, divider_width, handle_color, icon_color,
 labels_enabled, before_label, after_label, before_label_position,
 after_label_position, label_text_color, and label_background_color.
@@ -56,7 +56,8 @@ after_label_position, label_text_color, and label_background_color.
 * After image: The second image and the image used to determine the frame dimensions.
 * Alternative text: A single text alternative describing the comparison as a whole.
 * Caption: Optional text displayed below the comparison.
-* Image size: A registered WordPress image size or Full Size.
+* Before image settings: Resolution, aspect ratio, and scale/focal point for non-original ratios.
+* After image settings: Resolution, aspect ratio, and scale/focal point for non-original ratios.
 * Lazy loading: Enables or disables lazy loading for both images.
 * Orientation: Horizontal, vertical, or diagonal.
 * Starting position: Sets the initial divider position from 0% to 100%.

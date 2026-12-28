@@ -10,8 +10,10 @@ import {
 import {
 	BaseControl,
 	Button,
+	FocalPointPicker,
 	PanelBody,
 	Placeholder,
+	RadioControl,
 	RangeControl,
 	SelectControl,
 	TextareaControl,
@@ -19,6 +21,7 @@ import {
 	ToggleControl,
 } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
+import { useEffect, useState } from '@wordpress/element';
 import { getDiagonalGeometry } from './geometry';
 
 const DEFAULTS = {
@@ -31,6 +34,166 @@ const DEFAULTS = {
 	labelTextColor: '#ffffff',
 	labelBackgroundColor: '#000000',
 };
+
+const ASPECT_RATIOS = [
+	{
+		value: 'original',
+		label: __( 'Original', 'playful-sparkle-before-after-slider' ),
+	},
+	{
+		value: '1:1',
+		label: __( 'Square - 1:1', 'playful-sparkle-before-after-slider' ),
+	},
+	{
+		value: '4:3',
+		label: __( 'Standard - 4:3', 'playful-sparkle-before-after-slider' ),
+	},
+	{
+		value: '3:4',
+		label: __( 'Portrait - 3:4', 'playful-sparkle-before-after-slider' ),
+	},
+	{
+		value: '2:3',
+		label: __(
+			'Classic Portrait - 2:3',
+			'playful-sparkle-before-after-slider'
+		),
+	},
+	{
+		value: '16:9',
+		label: __( 'Wide - 16:9', 'playful-sparkle-before-after-slider' ),
+	},
+	{
+		value: '9:16',
+		label: __( 'Tall - 9:16', 'playful-sparkle-before-after-slider' ),
+	},
+];
+
+function ImageDisplaySettings( {
+	sizeSlug,
+	aspectRatio,
+	scale,
+	focalLeft,
+	focalTop,
+	imageUrl,
+	sizeOptions,
+	onSizeChange,
+	onAspectRatioChange,
+	onScaleChange,
+	onFocalPointChange,
+	controlKey,
+} ) {
+	const [ draftAspectRatio, setDraftAspectRatio ] = useState( aspectRatio );
+	const [ draftScale, setDraftScale ] = useState( scale );
+
+	useEffect( () => {
+		setDraftAspectRatio( aspectRatio );
+	}, [ aspectRatio ] );
+
+	useEffect( () => {
+		setDraftScale( scale );
+	}, [ scale ] );
+
+	const updateAspectRatio = ( value ) => {
+		setDraftAspectRatio( value );
+		onAspectRatioChange( value );
+	};
+
+	const updateScale = ( value ) => {
+		setDraftScale( value );
+		onScaleChange( value );
+	};
+
+	const visibleAspectRatio = draftAspectRatio || 'original';
+	const visibleScale = draftScale || 'cover';
+	const hasVisibleAspectRatio = visibleAspectRatio !== 'original';
+	const focalPointKey = `${ controlKey }-${ imageUrl }-${ visibleAspectRatio }`;
+
+	return (
+		<>
+			<SelectControl
+				key={ `${ controlKey }-resolution` }
+				label={ __(
+					'Resolution',
+					'playful-sparkle-before-after-slider'
+				) }
+				value={ sizeSlug }
+				options={ sizeOptions }
+				onChange={ onSizeChange }
+				help={ __(
+					'Select the size of the source image.',
+					'playful-sparkle-before-after-slider'
+				) }
+			/>
+			<SelectControl
+				label={ __(
+					'Aspect ratio',
+					'playful-sparkle-before-after-slider'
+				) }
+				key={ `${ controlKey }-aspect-ratio-${ visibleAspectRatio }` }
+				value={ visibleAspectRatio }
+				options={ ASPECT_RATIOS }
+				onChange={ updateAspectRatio }
+			/>
+			{ hasVisibleAspectRatio && (
+				<>
+					<RadioControl
+						key={ `${ controlKey }-scale-${ visibleAspectRatio }` }
+						label={ __(
+							'Scale',
+							'playful-sparkle-before-after-slider'
+						) }
+						selected={ visibleScale }
+						onChange={ updateScale }
+						help={ __(
+							'Choose how the image fills the selected aspect ratio.',
+							'playful-sparkle-before-after-slider'
+						) }
+						options={ [
+							{
+								value: 'cover',
+								label: __(
+									'Cover',
+									'playful-sparkle-before-after-slider'
+								),
+							},
+							{
+								value: 'contain',
+								label: __(
+									'Contain',
+									'playful-sparkle-before-after-slider'
+								),
+							},
+						] }
+					/>
+					<FocalPointPicker
+						key={ focalPointKey }
+						label={ __(
+							'Focal point',
+							'playful-sparkle-before-after-slider'
+						) }
+						url={ imageUrl }
+						value={ {
+							x: ( focalLeft ?? 50 ) / 100,
+							y: ( focalTop ?? 50 ) / 100,
+						} }
+						onChange={ onFocalPointChange }
+					/>
+				</>
+			) }
+		</>
+	);
+}
+
+function getAspectRatioCss( aspectRatio ) {
+	if (
+		aspectRatio === 'original' ||
+		! ASPECT_RATIOS.some( ( item ) => item.value === aspectRatio )
+	) {
+		return undefined;
+	}
+	return aspectRatio.replace( ':', ' / ' );
+}
 
 function ImagePicker( {
 	label,
@@ -96,6 +259,16 @@ export default function Edit( { attributes, setAttributes } ) {
 		alt,
 		caption,
 		sizeSlug,
+		beforeSizeSlug,
+		afterSizeSlug,
+		beforeAspectRatio,
+		afterAspectRatio,
+		beforeScale,
+		afterScale,
+		beforeFocalLeft,
+		beforeFocalTop,
+		afterFocalLeft,
+		afterFocalTop,
 		lazyLoad,
 		orientation,
 		position,
@@ -120,15 +293,19 @@ export default function Edit( { attributes, setAttributes } ) {
 		[]
 	);
 	const sizeOptions = [
-		...( imageSizes || [] ).map( ( { slug, name } ) => ( {
-			value: slug,
-			label: name,
-		} ) ),
+		...( imageSizes || [] )
+			.filter( ( { slug } ) => slug !== 'full' )
+			.map( ( { slug, name } ) => ( {
+				value: slug,
+				label: name,
+			} ) ),
 		{
 			value: 'full',
 			label: __( 'Full Size', 'playful-sparkle-before-after-slider' ),
 		},
 	];
+	const beforeEffectiveSizeSlug = beforeSizeSlug || sizeSlug || 'large';
+	const afterEffectiveSizeSlug = afterSizeSlug || sizeSlug || 'large';
 
 	// RangeControl passes undefined when reset; fall back to the default.
 	const setNumber = ( key ) => ( value ) =>
@@ -195,20 +372,12 @@ export default function Edit( { attributes, setAttributes } ) {
 			>
 				{ beforePicker }
 				{ afterPicker }
-				<SelectControl
-					label={ __(
-						'Image size',
-						'playful-sparkle-before-after-slider'
-					) }
-					value={ sizeSlug }
-					options={ sizeOptions }
-					onChange={ ( value ) =>
-						setAttributes( { sizeSlug: value } )
-					}
-					help={ __(
-						'Both images are served responsively at this size.',
-						'playful-sparkle-before-after-slider'
-					) }
+				<div
+					style={ {
+						height: '1px',
+						background: '#ddd',
+						margin: '20px 0',
+					} }
 				/>
 				<ToggleControl
 					label={ __(
@@ -235,10 +404,80 @@ export default function Edit( { attributes, setAttributes } ) {
 
 			<PanelBody
 				title={ __(
+					'Before image',
+					'playful-sparkle-before-after-slider'
+				) }
+				initialOpen={ false }
+			>
+				<ImageDisplaySettings
+					key="before-image-settings"
+					sizeSlug={ beforeEffectiveSizeSlug }
+					aspectRatio={ beforeAspectRatio || 'original' }
+					scale={ beforeScale || 'cover' }
+					focalLeft={ beforeFocalLeft ?? 50 }
+					focalTop={ beforeFocalTop ?? 50 }
+					imageUrl={ beforeUrl }
+					sizeOptions={ sizeOptions }
+					controlKey="before"
+					onSizeChange={ ( value ) =>
+						setAttributes( { beforeSizeSlug: value } )
+					}
+					onAspectRatioChange={ ( value ) =>
+						setAttributes( { beforeAspectRatio: value } )
+					}
+					onScaleChange={ ( value ) =>
+						setAttributes( { beforeScale: value } )
+					}
+					onFocalPointChange={ ( point ) =>
+						setAttributes( {
+							beforeFocalLeft: Math.round( point.x * 100 ),
+							beforeFocalTop: Math.round( point.y * 100 ),
+						} )
+					}
+				/>
+			</PanelBody>
+
+			<PanelBody
+				title={ __(
+					'After image',
+					'playful-sparkle-before-after-slider'
+				) }
+				initialOpen={ false }
+			>
+				<ImageDisplaySettings
+					key="after-image-settings"
+					sizeSlug={ afterEffectiveSizeSlug }
+					aspectRatio={ afterAspectRatio || 'original' }
+					scale={ afterScale || 'cover' }
+					focalLeft={ afterFocalLeft ?? 50 }
+					focalTop={ afterFocalTop ?? 50 }
+					imageUrl={ afterUrl }
+					sizeOptions={ sizeOptions }
+					controlKey="after"
+					onSizeChange={ ( value ) =>
+						setAttributes( { afterSizeSlug: value } )
+					}
+					onAspectRatioChange={ ( value ) =>
+						setAttributes( { afterAspectRatio: value } )
+					}
+					onScaleChange={ ( value ) =>
+						setAttributes( { afterScale: value } )
+					}
+					onFocalPointChange={ ( point ) =>
+						setAttributes( {
+							afterFocalLeft: Math.round( point.x * 100 ),
+							afterFocalTop: Math.round( point.y * 100 ),
+						} )
+					}
+				/>
+			</PanelBody>
+
+			<PanelBody
+				title={ __(
 					'Description',
 					'playful-sparkle-before-after-slider'
 				) }
-				initialOpen
+				initialOpen={ false }
 			>
 				<TextareaControl
 					label={ __(
@@ -275,7 +514,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					'Slider settings',
 					'playful-sparkle-before-after-slider'
 				) }
-				initialOpen
+				initialOpen={ false }
 			>
 				<SelectControl
 					label={ __(
@@ -369,6 +608,49 @@ export default function Edit( { attributes, setAttributes } ) {
 					allowReset
 					resetFallbackValue={ DEFAULTS.dividerWidth }
 					onChange={ setNumber( 'dividerWidth' ) }
+				/>
+				<PanelColorSettings
+					title={ __(
+						'Handle colors',
+						'playful-sparkle-before-after-slider'
+					) }
+					initialOpen={ false }
+					colorSettings={ [
+						{
+							value: handleColor,
+							onChange: ( color ) =>
+								setAttributes( {
+									handleColor:
+										typeof color === 'string' &&
+										/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(
+											color
+										)
+											? color
+											: DEFAULTS.handleColor,
+								} ),
+							label: __(
+								'Divider and thumb',
+								'playful-sparkle-before-after-slider'
+							),
+						},
+						{
+							value: iconColor,
+							onChange: ( color ) =>
+								setAttributes( {
+									iconColor:
+										typeof color === 'string' &&
+										/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(
+											color
+										)
+											? color
+											: DEFAULTS.iconColor,
+								} ),
+							label: __(
+								'Arrow icon',
+								'playful-sparkle-before-after-slider'
+							),
+						},
+					] }
 				/>
 			</PanelBody>
 
@@ -520,50 +802,6 @@ export default function Edit( { attributes, setAttributes } ) {
 					</>
 				) }
 			</PanelBody>
-
-			<PanelColorSettings
-				title={ __(
-					'Handle colors',
-					'playful-sparkle-before-after-slider'
-				) }
-				initialOpen={ false }
-				colorSettings={ [
-					{
-						value: handleColor,
-						onChange: ( color ) =>
-							setAttributes( {
-								handleColor:
-									typeof color === 'string' &&
-									/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(
-										color
-									)
-										? color
-										: DEFAULTS.handleColor,
-							} ),
-						label: __(
-							'Divider and thumb',
-							'playful-sparkle-before-after-slider'
-						),
-					},
-					{
-						value: iconColor,
-						onChange: ( color ) =>
-							setAttributes( {
-								iconColor:
-									typeof color === 'string' &&
-									/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(
-										color
-									)
-										? color
-										: DEFAULTS.iconColor,
-							} ),
-						label: __(
-							'Arrow icon',
-							'playful-sparkle-before-after-slider'
-						),
-					},
-				] }
-			/>
 		</InspectorControls>
 	);
 
@@ -603,6 +841,32 @@ export default function Edit( { attributes, setAttributes } ) {
 		'--ps-ba-label-color': labelTextColor,
 		'--ps-ba-label-background': labelBackgroundColor,
 	};
+	const beforeImageStyle = {
+		...( getAspectRatioCss( beforeAspectRatio )
+			? {
+					aspectRatio: String(
+						getAspectRatioCss( beforeAspectRatio )
+					),
+					objectFit: beforeScale || 'cover',
+					objectPosition: `${ beforeFocalLeft ?? 50 }% ${
+						beforeFocalTop ?? 50
+					}%`,
+				}
+			: {} ),
+	};
+	const afterImageStyle = {
+		...( getAspectRatioCss( afterAspectRatio )
+			? {
+					aspectRatio: String(
+						getAspectRatioCss( afterAspectRatio )
+					),
+					objectFit: afterScale || 'cover',
+					objectPosition: `${ afterFocalLeft ?? 50 }% ${
+						afterFocalTop ?? 50
+					}%`,
+				}
+			: {} ),
+	};
 	const diagonalGeometry = getDiagonalGeometry( position );
 	let lineCoordinates;
 	if ( orientation === 'vertical' ) {
@@ -628,17 +892,19 @@ export default function Edit( { attributes, setAttributes } ) {
 						src={ afterUrl }
 						alt={ alt }
 						draggable={ false }
+						style={ afterImageStyle }
 					/>
 					<img
 						className="ps-ba__img ps-ba__img--before"
 						src={ beforeUrl }
 						alt=""
 						draggable={ false }
-						style={
-							orientation === 'diagonal'
+						style={ {
+							...beforeImageStyle,
+							...( orientation === 'diagonal'
 								? { clipPath: diagonalGeometry.clipPath }
-								: undefined
-						}
+								: {} ),
+						} }
 					/>
 					{ labelsEnabled && beforeLabel?.trim() && (
 						<span
