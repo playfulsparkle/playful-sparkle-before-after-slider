@@ -423,7 +423,10 @@ export default function Edit( { attributes, setAttributes } ) {
 						setAttributes( { beforeSizeSlug: value } )
 					}
 					onAspectRatioChange={ ( value ) =>
-						setAttributes( { beforeAspectRatio: value } )
+						setAttributes( {
+							beforeAspectRatio: value,
+							afterAspectRatio: value,
+						} )
 					}
 					onScaleChange={ ( value ) =>
 						setAttributes( { beforeScale: value } )
@@ -458,7 +461,10 @@ export default function Edit( { attributes, setAttributes } ) {
 						setAttributes( { afterSizeSlug: value } )
 					}
 					onAspectRatioChange={ ( value ) =>
-						setAttributes( { afterAspectRatio: value } )
+						setAttributes( {
+							beforeAspectRatio: value,
+							afterAspectRatio: value,
+						} )
 					}
 					onScaleChange={ ( value ) =>
 						setAttributes( { afterScale: value } )
@@ -841,32 +847,27 @@ export default function Edit( { attributes, setAttributes } ) {
 		'--ps-ba-label-color': labelTextColor,
 		'--ps-ba-label-background': labelBackgroundColor,
 	};
-	const beforeImageStyle = {
-		...( getAspectRatioCss( beforeAspectRatio )
-			? {
-					aspectRatio: String(
-						getAspectRatioCss( beforeAspectRatio )
-					),
-					objectFit: beforeScale || 'cover',
-					objectPosition: `${ beforeFocalLeft ?? 50 }% ${
-						beforeFocalTop ?? 50
-					}%`,
-				}
-			: {} ),
-	};
-	const afterImageStyle = {
-		...( getAspectRatioCss( afterAspectRatio )
-			? {
-					aspectRatio: String(
-						getAspectRatioCss( afterAspectRatio )
-					),
-					objectFit: afterScale || 'cover',
-					objectPosition: `${ afterFocalLeft ?? 50 }% ${
-						afterFocalTop ?? 50
-					}%`,
-				}
-			: {} ),
-	};
+	// Both images share one frame, so there is only one effective ratio.
+	const frameAspectRatio =
+		getAspectRatioCss( afterAspectRatio ) ||
+		getAspectRatioCss( beforeAspectRatio );
+	const beforeImageStyle = frameAspectRatio
+		? {
+				objectFit: beforeScale || 'cover',
+				objectPosition: `${ beforeFocalLeft ?? 50 }% ${
+					beforeFocalTop ?? 50
+				}%`,
+			}
+		: {};
+	const afterImageStyle = frameAspectRatio
+		? {
+				aspectRatio: frameAspectRatio,
+				objectFit: afterScale || 'cover',
+				objectPosition: `${ afterFocalLeft ?? 50 }% ${
+					afterFocalTop ?? 50
+				}%`,
+			}
+		: {};
 	const diagonalGeometry = getDiagonalGeometry( position );
 	let lineCoordinates;
 	if ( orientation === 'vertical' ) {
