@@ -2,6 +2,7 @@
 
 describe( 'introductory animation interaction', () => {
 	let observer;
+	let mutationObserver;
 
 	function initializeSlider( orientation = 'diagonal' ) {
 		document.body.innerHTML = `
@@ -44,6 +45,10 @@ describe( 'introductory animation interaction', () => {
 			disconnect() {}
 		};
 		window.MutationObserver = class {
+			constructor( callback ) {
+				this.callback = callback;
+				mutationObserver = this;
+			}
 			observe() {}
 		};
 	} );
@@ -172,5 +177,32 @@ describe( 'introductory animation interaction', () => {
 		frame.dispatchEvent( down );
 
 		expect( frame.style.getPropertyValue( '--ps-ba-pos' ) ).toBe( '51%' );
+	} );
+
+	test( 'tears down removed sliders and reinitializes recreated sliders once', () => {
+		jest.useFakeTimers();
+		const frame = initializeSlider( 'horizontal' );
+		const handle = frame.querySelector( '.ps-ba__handle' );
+
+		document.body.removeChild( frame );
+		mutationObserver.callback( [
+			{ addedNodes: [], removedNodes: [ frame ] },
+		] );
+		jest.runOnlyPendingTimers();
+
+		expect( frame.classList.contains( 'is-ready' ) ).toBe( false );
+		expect( handle.getAttribute( 'role' ) ).toBeNull();
+
+		document.body.appendChild( frame );
+		mutationObserver.callback( [
+			{ addedNodes: [ frame ], removedNodes: [] },
+		] );
+		mutationObserver.callback( [
+			{ addedNodes: [ frame ], removedNodes: [] },
+		] );
+
+		expect( frame.classList.contains( 'is-ready' ) ).toBe( true );
+		expect( handle.getAttribute( 'role' ) ).toBe( 'slider' );
+		jest.useRealTimers();
 	} );
 } );

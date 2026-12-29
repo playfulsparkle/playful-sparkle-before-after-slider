@@ -152,6 +152,7 @@ For support or to report a reproducible issue, contact Playful Sparkle at hello@
 * Added an opt-in, one-time introductory animation that runs after viewport entry and waits for both comparison images to load.
 * Smoothed and slowed the introductory animation, keeping the divider and image reveal synchronized.
 * Added the intro_animation shortcode option.
+* Repaired dynamic slider initialization and removed-slider cleanup to prevent duplicate listeners and observers.
 
 = 1.0.2 =
 * Restricted shortcode image inputs to attachment IDs and paths or URLs under the configured uploads URL.

@@ -16,13 +16,17 @@ import {
 
 	const SMALL_STEP = 1;
 	const LARGE_STEP = 10;
+	const initializedFrames = new WeakMap();
 
 	function clamp( value ) {
 		return Math.min( 100, Math.max( 0, value ) );
 	}
 
 	function init( frame ) {
-		if ( frame.classList.contains( 'is-ready' ) ) {
+		if (
+			initializedFrames.has( frame ) ||
+			frame.classList.contains( 'is-ready' )
+		) {
 			return;
 		}
 
@@ -124,6 +128,7 @@ import {
 		let introImageListenersAttached = false;
 		let introReady = false;
 		let introFailed = false;
+		const introImageListeners = [];
 
 		function removeIntroMotionListener() {
 			if ( ! introMotionQuery || ! introMotionChange ) {
@@ -227,6 +232,7 @@ import {
 					};
 					image.addEventListener( 'load', onLoaded, { once: true } );
 					image.addEventListener( 'error', onFailed, { once: true } );
+					introImageListeners.push( { image, onLoaded, onFailed } );
 				} );
 			}
 
@@ -490,19 +496,16 @@ import {
 		handle.setAttribute( 'aria-valuemin', '0' );
 		handle.setAttribute( 'aria-valuemax', '100' );
 
-		frame.addEventListener( 'pointerdown', onPointerDown );
-		frame.addEventListener( 'pointermove', onPointerMove );
-		frame.addEventListener( 'pointerup', function ( event ) {
+		function onPointerUp( event ) {
 			endDrag( event, true );
-		} );
-		frame.addEventListener( 'pointercancel', function ( event ) {
+		}
+		function onPointerCancel( event ) {
 			endDrag( event, false );
-		} );
-		frame.addEventListener( 'lostpointercapture', function ( event ) {
+		}
+		function onLostPointerCapture( event ) {
 			endDrag( event, false );
-		} );
-		handle.addEventListener( 'keydown', onKeyDown );
-		frame.addEventListener( 'animationend', function ( event ) {
+		}
+		function onAnimationEnd( event ) {
 			if (
 				event.target === handle &&
 				event.animationName === 'ps-ba-intro-handle' &&
@@ -513,15 +516,119 @@ import {
 				setValue( introInitialValue );
 				removeIntroMotionListener();
 			}
-		} );
+		}
+
+		frame.addEventListener( 'pointerdown', onPointerDown );
+		frame.addEventListener( 'pointermove', onPointerMove );
+		frame.addEventListener( 'pointerup', onPointerUp );
+		frame.addEventListener( 'pointercancel', onPointerCancel );
+		frame.addEventListener( 'lostpointercapture', onLostPointerCapture );
+		handle.addEventListener( 'keydown', onKeyDown );
+		frame.addEventListener( 'animationend', onAnimationEnd );
 
 		render();
 		frame.classList.add( 'is-ready' );
 		configureIntroAnimation();
+
+		initializedFrames.set( frame, {
+			teardown() {
+				initializedFrames.delete( frame );
+				cancelPendingPointerUpdate(
+					{
+						get frameRequest() {
+							return frameRequest;
+						},
+						set frameRequest( nextValue ) {
+							frameRequest = nextValue;
+						},
+						get pendingPosition() {
+							return pendingPosition;
+						},
+						set pendingPosition( nextPosition ) {
+							pendingPosition = nextPosition;
+						},
+					},
+					window.cancelAnimationFrame
+				);
+
+				frame.removeEventListener( 'pointerdown', onPointerDown );
+				frame.removeEventListener( 'pointermove', onPointerMove );
+				frame.removeEventListener( 'pointerup', onPointerUp );
+				frame.removeEventListener( 'pointercancel', onPointerCancel );
+				frame.removeEventListener(
+					'lostpointercapture',
+					onLostPointerCapture
+				);
+				handle.removeEventListener( 'keydown', onKeyDown );
+				frame.removeEventListener( 'animationend', onAnimationEnd );
+
+				introImageListeners.forEach(
+					( { image, onLoaded, onFailed } ) => {
+						image.removeEventListener( 'load', onLoaded );
+						image.removeEventListener( 'error', onFailed );
+					}
+				);
+				if ( introObserver ) {
+					introObserver.unobserve( frame );
+					introObserver.disconnect();
+					introObserver = null;
+				}
+				removeIntroMotionListener();
+
+				try {
+					if ( pointerId !== null ) {
+						frame.releasePointerCapture( pointerId );
+					}
+				} catch {
+					// Capture may already be released.
+				}
+
+				pointerId = null;
+				rect = null;
+				frame.classList.remove(
+					'is-ready',
+					'is-dragging',
+					'is-intro-animating'
+				);
+				handle.setAttribute( 'aria-hidden', 'true' );
+				handle.removeAttribute( 'role' );
+				handle.removeAttribute( 'tabindex' );
+				handle.removeAttribute( 'aria-label' );
+				handle.removeAttribute( 'aria-describedby' );
+				handle.removeAttribute( 'aria-orientation' );
+				handle.removeAttribute( 'aria-keyshortcuts' );
+				handle.removeAttribute( 'aria-valuemin' );
+				handle.removeAttribute( 'aria-valuemax' );
+				handle.removeAttribute( 'aria-valuenow' );
+				handle.removeAttribute( 'aria-valuetext' );
+			},
+		} );
 	}
 
 	function initAll() {
 		document.querySelectorAll( '[data-ps-ba]' ).forEach( init );
+	}
+
+	function processSubtree( root ) {
+		if ( ! root || root.nodeType !== 1 ) {
+			return;
+		}
+		if ( root.matches( '[data-ps-ba]' ) ) {
+			init( root );
+		}
+		root.querySelectorAll( '[data-ps-ba]' ).forEach( init );
+	}
+
+	function collectRemovedFrames( root, frames ) {
+		if ( ! root || root.nodeType !== 1 ) {
+			return;
+		}
+		if ( root.matches( '[data-ps-ba]' ) ) {
+			frames.add( root );
+		}
+		root.querySelectorAll( '[data-ps-ba]' ).forEach( ( frame ) => {
+			frames.add( frame );
+		} );
 	}
 
 	if ( document.readyState === 'loading' ) {
@@ -535,9 +642,27 @@ import {
 	if ( window.MutationObserver ) {
 		const observer = new window.MutationObserver( ( mutations ) => {
 			for ( const mutation of mutations ) {
-				if ( mutation.addedNodes.length ) {
-					initAll();
-					break;
+				mutation.addedNodes.forEach( ( node ) => {
+					processSubtree( node );
+				} );
+				if ( mutation.removedNodes.length ) {
+					const removedFrames = new Set();
+					mutation.removedNodes.forEach( ( node ) => {
+						collectRemovedFrames( node, removedFrames );
+					} );
+					if ( removedFrames.size ) {
+						window.setTimeout( () => {
+							removedFrames.forEach( ( frame ) => {
+								if ( frame.isConnected ) {
+									return;
+								}
+								const state = initializedFrames.get( frame );
+								if ( state ) {
+									state.teardown();
+								}
+							} );
+						}, 0 );
+					}
 				}
 			}
 		} );
