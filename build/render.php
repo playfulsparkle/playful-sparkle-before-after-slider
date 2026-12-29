@@ -261,6 +261,6 @@ printf(
 	/* translators: Screen-reader instructions for operating the comparison slider with a keyboard. */
 	esc_html__( 'Use the arrow keys, Page Up, Page Down, Home, or End to adjust the comparison.', 'playful-sparkle-before-after-slider' ),
 	$playfulsparkle_before_after_caption ? '<figcaption class="ps-ba__caption">' . esc_html( $playfulsparkle_before_after_caption ) . '</figcaption>' : '',
-	$playfulsparkle_before_after_labels_markup,
+	wp_kses_post( $playfulsparkle_before_after_labels_markup ),
 	$playfulsparkle_before_after_intro_animation ? ' data-intro-animation="true"' : ''
 );

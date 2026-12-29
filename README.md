@@ -3,7 +3,7 @@
 Create accessible before-and-after image comparisons in a responsive Gutenberg block with horizontal, vertical, or diagonal layouts.
 
 **Requirements:** WordPress 6.6 or later · PHP 7.4 or later
-**Version:** 1.0.3
+**Version:** 1.0.4
 **License:** GPL-2.0-or-later
 
 ## Features
@@ -166,6 +166,10 @@ Accessibility also depends on the selected images and the context in which the b
 For support or to report a reproducible issue, contact [Playful Sparkle](https://playfulsparkle.com/) at [hello@playfulsparkle.com](mailto:hello@playfulsparkle.com).
 
 ## Changelog
+
+### 1.0.4
+
+- Improved slider teardown by removing pointer, keyboard, image, viewport, and animation listeners and observers when a slider is removed or reinitialized.
 
 ### 1.0.3
 

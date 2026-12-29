@@ -145,6 +145,7 @@ function playfulsparkle_before_after_slider_resolve_upload_reference( $input ) {
 			'post_mime_type'         => 'image',
 			'posts_per_page'         => 2,
 			'fields'                 => 'ids',
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- An exact attachment metadata lookup is required and the result set is limited.
 			'meta_query'             => array(
 				array(
 					'key'     => '_wp_attached_file',

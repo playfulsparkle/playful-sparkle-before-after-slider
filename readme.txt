@@ -4,7 +4,7 @@ Tags: before after, comparison, gutenberg, image, slider
 Requires at least: 6.6
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -147,6 +147,9 @@ Accessibility also depends on the selected images and the context in which the b
 For support or to report a reproducible issue, contact Playful Sparkle at hello@playfulsparkle.com.
 
 == Changelog ==
+
+= 1.0.4 =
+* Improved slider teardown by removing pointer, keyboard, image, viewport, and animation listeners and observers when a slider is removed or reinitialized.
 
 = 1.0.3 =
 * Added an opt-in, one-time introductory animation that runs after viewport entry and waits for both comparison images to load.

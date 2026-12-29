@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Playful Sparkle Before/After Slider
  * Description:       An accessible before/after image comparison block with mouse, touch, pen and keyboard controls.
- * Version:           1.0.3
+ * Version:           1.0.4
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Playful Sparkle
