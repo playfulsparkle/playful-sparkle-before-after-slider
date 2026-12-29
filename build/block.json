@@ -96,6 +96,10 @@
       "type": "boolean",
       "default": true
     },
+    "introAnimation": {
+      "type": "boolean",
+      "default": false
+    },
     "orientation": {
       "type": "string",
       "default": "horizontal"

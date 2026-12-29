@@ -158,8 +158,9 @@ final class ImageResolverTest extends TestCase {
 			playfulsparkle_before_after_slider_shortcode(
 				array(
 					'before_image' => $root_path,
-					'after_image'  => $url,
-					'orientation'  => 'vertical',
+					'after_image'     => $url,
+					'orientation'     => 'vertical',
+					'intro_animation' => 'true',
 				)
 			)
 		);
@@ -167,5 +168,6 @@ final class ImageResolverTest extends TestCase {
 		$this->assertSame( 101, $GLOBALS['psba_test']['block']['attrs']['beforeId'] );
 		$this->assertSame( 102, $GLOBALS['psba_test']['block']['attrs']['afterId'] );
 		$this->assertSame( 'vertical', $GLOBALS['psba_test']['block']['attrs']['orientation'] );
+		$this->assertTrue( $GLOBALS['psba_test']['block']['attrs']['introAnimation'] );
 	}
 }

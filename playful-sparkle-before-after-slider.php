@@ -130,6 +130,7 @@ function playfulsparkle_before_after_slider_shortcode( $attributes ) {
 		'caption'      => sanitize_text_field( $attributes['caption'] ?? '' ),
 		'sizeSlug'     => sanitize_key( $attributes['size_slug'] ?? $attributes['sizeSlug'] ?? 'large' ),
 		'lazyLoad'     => $boolean_attribute( $attributes['lazy_load'] ?? $attributes['lazyLoad'] ?? null, true ),
+		'introAnimation' => $boolean_attribute( $attributes['intro_animation'] ?? $attributes['introAnimation'] ?? null, false ),
 		'orientation'  => sanitize_key( $attributes['orientation'] ?? 'horizontal' ),
 		'position'     => is_numeric( $attributes['position'] ?? null ) ? (float) $attributes['position'] : 50,
 		'borderRadius' => is_numeric( $attributes['border_radius'] ?? $attributes['borderRadius'] ?? null ) ? (float) ( $attributes['border_radius'] ?? $attributes['borderRadius'] ) : 0,

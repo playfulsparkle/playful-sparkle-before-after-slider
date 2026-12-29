@@ -81,7 +81,6 @@ function ImageDisplaySettings( {
 	onFocalPointChange,
 	controlKey,
 } ) {
-	const hasAspectRatio = aspectRatio !== 'original';
 	const focalPointKey = `${ controlKey }-${ imageUrl }-${ aspectRatio }`;
 
 	return (
@@ -100,51 +99,44 @@ function ImageDisplaySettings( {
 					'playful-sparkle-before-after-slider'
 				) }
 			/>
-			{ hasAspectRatio && (
-				<>
-					<RadioControl
-						label={ __(
-							'Scale',
+			<RadioControl
+				label={ __( 'Scale', 'playful-sparkle-before-after-slider' ) }
+				selected={ scale }
+				onChange={ onScaleChange }
+				help={ __(
+					'Choose how the image fills its display area.',
+					'playful-sparkle-before-after-slider'
+				) }
+				options={ [
+					{
+						value: 'cover',
+						label: __(
+							'Cover',
 							'playful-sparkle-before-after-slider'
-						) }
-						selected={ scale }
-						onChange={ onScaleChange }
-						help={ __(
-							'Choose how the image fills the selected aspect ratio.',
+						),
+					},
+					{
+						value: 'contain',
+						label: __(
+							'Contain',
 							'playful-sparkle-before-after-slider'
-						) }
-						options={ [
-							{
-								value: 'cover',
-								label: __(
-									'Cover',
-									'playful-sparkle-before-after-slider'
-								),
-							},
-							{
-								value: 'contain',
-								label: __(
-									'Contain',
-									'playful-sparkle-before-after-slider'
-								),
-							},
-						] }
-					/>
-					<FocalPointPicker
-						key={ focalPointKey }
-						label={ __(
-							'Focal point',
-							'playful-sparkle-before-after-slider'
-						) }
-						url={ imageUrl }
-						value={ {
-							x: ( focalLeft ?? 50 ) / 100,
-							y: ( focalTop ?? 50 ) / 100,
-						} }
-						onChange={ onFocalPointChange }
-					/>
-				</>
-			) }
+						),
+					},
+				] }
+			/>
+			<FocalPointPicker
+				key={ focalPointKey }
+				label={ __(
+					'Focal point',
+					'playful-sparkle-before-after-slider'
+				) }
+				url={ imageUrl }
+				value={ {
+					x: ( focalLeft ?? 50 ) / 100,
+					y: ( focalTop ?? 50 ) / 100,
+				} }
+				onChange={ onFocalPointChange }
+			/>
 		</>
 	);
 }
@@ -233,6 +225,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		afterFocalLeft,
 		afterFocalTop,
 		lazyLoad,
+		introAnimation,
 		orientation,
 		position,
 		borderRadius,
@@ -375,6 +368,20 @@ export default function Edit( { attributes, setAttributes } ) {
 									'playful-sparkle-before-after-slider'
 								)
 					}
+				/>
+				<ToggleControl
+					label={ __(
+						'Enable introductory animation',
+						'playful-sparkle-before-after-slider'
+					) }
+					checked={ introAnimation }
+					onChange={ ( value ) =>
+						setAttributes( { introAnimation: value } )
+					}
+					help={ __(
+						'Once, after the slider enters the viewport, gently reveal both images.',
+						'playful-sparkle-before-after-slider'
+					) }
 				/>
 			</PanelBody>
 
@@ -812,23 +819,17 @@ export default function Edit( { attributes, setAttributes } ) {
 		'--ps-ba-label-background': labelBackgroundColor,
 	};
 	const frameAspectRatio = getAspectRatioCss( effectiveAspectRatio );
-	const beforeImageStyle = frameAspectRatio
-		? {
-				objectFit: beforeScale || 'cover',
-				objectPosition: `${ beforeFocalLeft ?? 50 }% ${
-					beforeFocalTop ?? 50
-				}%`,
-			}
-		: {};
-	const afterImageStyle = frameAspectRatio
-		? {
-				aspectRatio: frameAspectRatio,
-				objectFit: afterScale || 'cover',
-				objectPosition: `${ afterFocalLeft ?? 50 }% ${
-					afterFocalTop ?? 50
-				}%`,
-			}
-		: {};
+	const beforeImageStyle = {
+		objectFit: beforeScale || 'cover',
+		objectPosition: `${ beforeFocalLeft ?? 50 }% ${
+			beforeFocalTop ?? 50
+		}%`,
+	};
+	const afterImageStyle = {
+		...( frameAspectRatio ? { aspectRatio: frameAspectRatio } : {} ),
+		objectFit: afterScale || 'cover',
+		objectPosition: `${ afterFocalLeft ?? 50 }% ${ afterFocalTop ?? 50 }%`,
+	};
 	const diagonalGeometry = getDiagonalGeometry( position );
 	let lineCoordinates;
 	if ( orientation === 'vertical' ) {

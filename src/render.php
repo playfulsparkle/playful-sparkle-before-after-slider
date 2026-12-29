@@ -125,6 +125,7 @@ $playfulsparkle_before_after_caption     = is_string( $playfulsparkle_before_aft
 
 // Lazy loading applies to BOTH images. Turn it off for above-the-fold sliders.
 $playfulsparkle_before_after_lazy = ! array_key_exists( 'lazyLoad', $attributes ) || rest_sanitize_boolean( $attributes['lazyLoad'] );
+$playfulsparkle_before_after_intro_animation = array_key_exists( 'introAnimation', $attributes ) && rest_sanitize_boolean( $attributes['introAnimation'] );
 
 $playfulsparkle_before_after_image_attrs = array(
 	'loading'   => $playfulsparkle_before_after_lazy ? 'lazy' : 'eager',
@@ -161,10 +162,8 @@ $playfulsparkle_before_after_after_img = wp_get_attachment_image(
 			'alt'   => $playfulsparkle_before_after_alt,
 			'style' => trim(
 				( $playfulsparkle_before_after_aspect ? 'aspect-ratio:' . esc_attr( $playfulsparkle_before_after_aspect ) . ';' : '' ) .
-				( $playfulsparkle_before_after_aspect
-					? 'object-fit:' . esc_attr( $playfulsparkle_before_after_after_scale ) . ';object-position:' .
-						esc_attr( rtrim( rtrim( number_format( $playfulsparkle_before_after_after_focal_left, 2, '.', '' ), '0' ), '.' ) . '% ' . rtrim( rtrim( number_format( $playfulsparkle_before_after_after_focal_top, 2, '.', '' ), '0' ), '.' ) . '%' ) . ';'
-					: '' )
+				'object-fit:' . esc_attr( $playfulsparkle_before_after_after_scale ) . ';object-position:' .
+					esc_attr( rtrim( rtrim( number_format( $playfulsparkle_before_after_after_focal_left, 2, '.', '' ), '0' ), '.' ) . '% ' . rtrim( rtrim( number_format( $playfulsparkle_before_after_after_focal_top, 2, '.', '' ), '0' ), '.' ) . '%' ) . ';'
 			),
 		)
 	)
@@ -181,10 +180,8 @@ $playfulsparkle_before_after_before_img = wp_get_attachment_image(
 			'class' => 'ps-ba__img ps-ba__img--before',
 			'alt'   => '',
 			'style' => trim(
-				( $playfulsparkle_before_after_aspect
-					? 'object-fit:' . esc_attr( $playfulsparkle_before_after_before_scale ) . ';object-position:' .
-						esc_attr( rtrim( rtrim( number_format( $playfulsparkle_before_after_before_focal_left, 2, '.', '' ), '0' ), '.' ) . '% ' . rtrim( rtrim( number_format( $playfulsparkle_before_after_before_focal_top, 2, '.', '' ), '0' ), '.' ) . '%' ) . ';'
-					: '' ) .
+				'object-fit:' . esc_attr( $playfulsparkle_before_after_before_scale ) . ';object-position:' .
+					esc_attr( rtrim( rtrim( number_format( $playfulsparkle_before_after_before_focal_left, 2, '.', '' ), '0' ), '.' ) . '% ' . rtrim( rtrim( number_format( $playfulsparkle_before_after_before_focal_top, 2, '.', '' ), '0' ), '.' ) . '%' ) . ';' .
 				$playfulsparkle_before_after_diagonal_clip
 			),
 		)
@@ -245,7 +242,7 @@ $playfulsparkle_before_after_allowed_svg = array(
 );
 
 printf(
-	'<figure %1$s><div class="ps-ba__frame" dir="ltr" data-ps-ba data-orientation="%2$s" data-position="%3$s" data-label="%4$s" data-valuetext="%5$s" style="%6$s">%7$s%8$s%17$s<svg class="ps-ba__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line x1="%9$s" y1="%10$s" x2="%11$s" y2="%12$s"></line></svg><div class="ps-ba__handle" aria-hidden="true"><span class="ps-ba__thumb">%13$s</span></div><p class="ps-ba__instructions" id="%14$s">%15$s</p></div>%16$s</figure>',
+	'<figure %1$s><div class="ps-ba__frame" dir="ltr" data-ps-ba data-orientation="%2$s" data-position="%3$s" data-label="%4$s" data-valuetext="%5$s"%18$s style="%6$s">%7$s%8$s%17$s<svg class="ps-ba__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line x1="%9$s" y1="%10$s" x2="%11$s" y2="%12$s"></line></svg><div class="ps-ba__handle" aria-hidden="true"><span class="ps-ba__thumb">%13$s</span></div><p class="ps-ba__instructions" id="%14$s">%15$s</p></div>%16$s</figure>',
 	get_block_wrapper_attributes(), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by core.
 	esc_attr( $playfulsparkle_before_after_orientation ),
 	esc_attr( (string) $playfulsparkle_before_after_position ),
@@ -264,5 +261,6 @@ printf(
 	/* translators: Screen-reader instructions for operating the comparison slider with a keyboard. */
 	esc_html__( 'Use the arrow keys, Page Up, Page Down, Home, or End to adjust the comparison.', 'playful-sparkle-before-after-slider' ),
 	$playfulsparkle_before_after_caption ? '<figcaption class="ps-ba__caption">' . esc_html( $playfulsparkle_before_after_caption ) . '</figcaption>' : '',
-	$playfulsparkle_before_after_labels_markup
+	$playfulsparkle_before_after_labels_markup,
+	$playfulsparkle_before_after_intro_animation ? ' data-intro-animation="true"' : ''
 );

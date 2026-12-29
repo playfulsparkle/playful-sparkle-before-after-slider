@@ -117,6 +117,7 @@ if ( 2 === count( $playfulsparkle_before_after_ids ) ) {
 				'afterFocalLeft'  => 60,
 				'afterFocalTop'   => 40,
 				'lazyLoad'     => true,
+				'introAnimation' => true,
 				'orientation'  => 'diagonal',
 				'position'     => 35,
 				'borderRadius' => 8,
@@ -141,6 +142,14 @@ if ( 2 === count( $playfulsparkle_before_after_ids ) ) {
 	$playfulsparkle_before_after_assert(
 		false !== strpos( $playfulsparkle_before_after_output, 'data-orientation="diagonal"' ),
 		'Diagonal orientation is rendered.'
+	);
+	$playfulsparkle_before_after_assert(
+		false !== strpos( $playfulsparkle_before_after_output, 'clip-path: polygon(0 0, 70% 0, 0 70%)' ),
+		'The diagonal image starts at its configured position without JavaScript.'
+	);
+	$playfulsparkle_before_after_assert(
+		false !== strpos( $playfulsparkle_before_after_output, 'data-intro-animation="true"' ),
+		'Enabled introductory animation is exposed to the frontend.'
 	);
 	$playfulsparkle_before_after_assert(
 		2 === substr_count( $playfulsparkle_before_after_output, '<img ' ),
@@ -181,6 +190,33 @@ if ( 2 === count( $playfulsparkle_before_after_ids ) ) {
 		false !== strpos( $playfulsparkle_before_after_output, 'ps-ba__instructions' ) &&
 		false !== strpos( $playfulsparkle_before_after_output, 'Use the arrow keys, Page Up, Page Down, Home, or End to adjust the comparison.' ),
 		'The slider has visually hidden keyboard instructions.'
+	);
+
+	$playfulsparkle_before_after_original_output = render_block(
+		array(
+			'blockName'     => $playfulsparkle_before_after_block_name,
+			'attrs'         => array(
+				'beforeId'       => $playfulsparkle_before_after_ids[0],
+				'afterId'        => $playfulsparkle_before_after_ids[1],
+				'aspectRatio'    => 'original',
+				'beforeScale'    => 'contain',
+				'afterScale'     => 'cover',
+				'beforeFocalLeft' => 25,
+				'beforeFocalTop'  => 75,
+				'afterFocalLeft'  => 60,
+				'afterFocalTop'   => 40,
+			),
+			'innerBlocks'   => array(),
+			'innerHTML'     => '',
+			'innerContent'  => array(),
+		)
+	);
+	$playfulsparkle_before_after_assert(
+		false !== strpos( $playfulsparkle_before_after_original_output, 'object-fit:contain' ) &&
+		false !== strpos( $playfulsparkle_before_after_original_output, 'object-position:25% 75%' ) &&
+		false !== strpos( $playfulsparkle_before_after_original_output, 'object-fit:cover' ) &&
+		false !== strpos( $playfulsparkle_before_after_original_output, 'object-position:60% 40%' ),
+		'Scale and focal point are rendered for both images when the aspect ratio is Original.'
 	);
 
 	$playfulsparkle_before_after_before_meta = get_post_meta( $playfulsparkle_before_after_ids[0], '_wp_attached_file', true );
@@ -334,13 +370,16 @@ if ( 2 === count( $playfulsparkle_before_after_ids ) ) {
 	);
 
 	$playfulsparkle_before_after_shortcode_output = do_shortcode(
-		'[playful-sparkle-before-after-slider before_image="' . $playfulsparkle_before_after_ids[0] . '" after_image="' . $playfulsparkle_before_after_ids[1] . '"]'
+		'[playful-sparkle-before-after-slider before_image="' . $playfulsparkle_before_after_ids[0] . '" after_image="' . $playfulsparkle_before_after_ids[1] . '" intro_animation="true"]'
 	);
 	$playfulsparkle_before_after_assert(
 		false !== strpos( $playfulsparkle_before_after_shortcode_output, '<figure' ),
 		'The before_image and after_image attachment-ID attributes render.'
 	);
-
+	$playfulsparkle_before_after_assert(
+		false !== strpos( $playfulsparkle_before_after_shortcode_output, 'data-intro-animation="true"' ),
+		'The intro_animation shortcode attribute enables the introductory animation.'
+	);
 	$playfulsparkle_before_after_path_output = do_shortcode(
 		'[playful-sparkle-before-after-slider before_image="' . esc_attr( $playfulsparkle_before_after_before_path ) .
 		'" after_image="' . esc_attr( trailingslashit( $playfulsparkle_before_after_uploads['baseurl'] ) . $playfulsparkle_before_after_after_meta ) .

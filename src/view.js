@@ -5,6 +5,11 @@
  */
 import { getDiagonalGeometry } from './geometry';
 import { cancelPendingPointerUpdate } from './pointer-lifecycle';
+import {
+	getIntroPositions,
+	getIntroClip,
+	getImageLoadingState,
+} from './intro-animation';
 
 ( function () {
 	'use strict';
@@ -26,10 +31,9 @@ import { cancelPendingPointerUpdate } from './pointer-lifecycle';
 			return;
 		}
 
-		const label = frame.dataset.label || 'Image comparison slider';
-		const template =
-			frame.dataset.valuetext ||
-			'Showing {before}% before, {after}% after';
+		// Visible and spoken text is translated in render.php and passed in as
+		// data attributes, so no English fallbacks belong here.
+		const { label, valuetext: template } = frame.dataset;
 		const orientation = [ 'vertical', 'diagonal' ].includes(
 			frame.dataset.orientation
 		)
@@ -95,17 +99,221 @@ import { cancelPendingPointerUpdate } from './pointer-lifecycle';
 			}
 			const now = Math.round( value );
 			handle.setAttribute( 'aria-valuenow', String( now ) );
-			handle.setAttribute(
-				'aria-valuetext',
-				template
-					.replace( '{before}', String( now ) )
-					.replace( '{after}', String( 100 - now ) )
-			);
+			if ( template ) {
+				handle.setAttribute(
+					'aria-valuetext',
+					template
+						.replace( '{before}', String( now ) )
+						.replace( '{after}', String( 100 - now ) )
+				);
+			}
 		}
 
 		function setValue( next ) {
 			value = clamp( next );
 			render();
+		}
+
+		let introObserver = null;
+		let introMotionQuery = null;
+		let introMotionChange = null;
+		const introInitialValue = value;
+		let introStarted = false;
+		let introCancelled = false;
+		let introEnteredViewport = false;
+		let introImageListenersAttached = false;
+		let introReady = false;
+		let introFailed = false;
+
+		function removeIntroMotionListener() {
+			if ( ! introMotionQuery || ! introMotionChange ) {
+				return;
+			}
+			if ( introMotionQuery.removeEventListener ) {
+				introMotionQuery.removeEventListener(
+					'change',
+					introMotionChange
+				);
+			} else if ( introMotionQuery.removeListener ) {
+				introMotionQuery.removeListener( introMotionChange );
+			}
+		}
+
+		function cancelIntroAnimation() {
+			if ( introCancelled ) {
+				return;
+			}
+
+			let capturedPosition = null;
+			if ( introStarted ) {
+				const frameBounds = frame.getBoundingClientRect();
+				const handleBounds = handle.getBoundingClientRect();
+				if ( orientation === 'vertical' && frameBounds.height ) {
+					capturedPosition =
+						( ( handleBounds.top +
+							handleBounds.height / 2 -
+							frameBounds.top ) /
+							frameBounds.height ) *
+						100;
+				} else if ( orientation !== 'vertical' && frameBounds.width ) {
+					capturedPosition =
+						( ( handleBounds.left +
+							handleBounds.width / 2 -
+							frameBounds.left ) /
+							frameBounds.width ) *
+						100;
+				}
+			}
+
+			frame.classList.remove( 'is-intro-animating' );
+			if ( capturedPosition !== null ) {
+				setValue( capturedPosition );
+			} else if ( introStarted ) {
+				setValue( introInitialValue );
+			}
+
+			introCancelled = true;
+			if ( introObserver ) {
+				introObserver.unobserve( frame );
+				introObserver.disconnect();
+				introObserver = null;
+			}
+			removeIntroMotionListener();
+		}
+
+		function startIntroAnimation() {
+			if (
+				introStarted ||
+				introCancelled ||
+				introFailed ||
+				! introReady ||
+				! introEnteredViewport ||
+				introMotionQuery?.matches
+			) {
+				return;
+			}
+
+			let lineCoordinates = { x1: 0, y1: 0, x2: 0, y2: 100 };
+			if ( orientation === 'diagonal' ) {
+				lineCoordinates = { x1: 200, y1: -100, x2: -100, y2: 200 };
+			} else if ( orientation === 'vertical' ) {
+				lineCoordinates = { x1: 0, y1: 0, x2: 100, y2: 0 };
+			}
+			Object.keys( lineCoordinates ).forEach( ( coordinate ) => {
+				divider.setAttribute(
+					coordinate,
+					String( lineCoordinates[ coordinate ] )
+				);
+			} );
+			introStarted = true;
+			frame.classList.add( 'is-intro-animating' );
+		}
+
+		function checkIntroImages() {
+			const afterImage = frame.querySelector( '.ps-ba__img--after' );
+			const images = [ beforeImage, afterImage ].filter( Boolean );
+			const state = getImageLoadingState( images );
+
+			introFailed = state.failed;
+			introReady = state.ready;
+
+			if ( state.pending && ! introImageListenersAttached ) {
+				introImageListenersAttached = true;
+				images.forEach( ( image ) => {
+					const onLoaded = () => checkIntroImages();
+					const onFailed = () => {
+						introFailed = true;
+						introReady = false;
+					};
+					image.addEventListener( 'load', onLoaded, { once: true } );
+					image.addEventListener( 'error', onFailed, { once: true } );
+				} );
+			}
+
+			startIntroAnimation();
+		}
+
+		function configureIntroAnimation() {
+			if ( frame.dataset.introAnimation !== 'true' ) {
+				return;
+			}
+
+			if (
+				! window.CSS ||
+				! window.CSS.supports( 'transform-box', 'view-box' )
+			) {
+				return;
+			}
+
+			const positions = getIntroPositions( introInitialValue );
+			positions.forEach( ( position, index ) => {
+				frame.style.setProperty(
+					`--ps-ba-intro-x-${ index }`,
+					`${ orientation === 'vertical' ? 50 : position }%`
+				);
+				frame.style.setProperty(
+					`--ps-ba-intro-y-${ index }`,
+					`${ orientation === 'horizontal' ? 50 : position }%`
+				);
+				const offset =
+					orientation === 'diagonal' ? 2 * position - 100 : position;
+				frame.style.setProperty(
+					`--ps-ba-intro-transform-${ index }`,
+					`${ orientation === 'vertical' ? 'translateY' : 'translateX' }(${ offset }%)`
+				);
+				frame.style.setProperty(
+					`--ps-ba-intro-clip-${ index }`,
+					getIntroClip( position, orientation )
+				);
+			} );
+
+			introMotionQuery = window.matchMedia
+				? window.matchMedia( '(prefers-reduced-motion: reduce)' )
+				: { matches: false };
+			introMotionChange = () => {
+				if ( introMotionQuery.matches ) {
+					cancelIntroAnimation();
+				}
+			};
+			if ( introMotionQuery.addEventListener ) {
+				introMotionQuery.addEventListener(
+					'change',
+					introMotionChange
+				);
+			} else if ( introMotionQuery.addListener ) {
+				introMotionQuery.addListener( introMotionChange );
+			}
+
+			checkIntroImages();
+			if ( introMotionQuery.matches ) {
+				cancelIntroAnimation();
+				return;
+			}
+
+			if ( ! window.IntersectionObserver ) {
+				return;
+			}
+
+			introObserver = new window.IntersectionObserver(
+				( entries ) => {
+					entries.forEach( ( entry ) => {
+						if (
+							entry.target === frame &&
+							entry.isIntersecting &&
+							! introEnteredViewport &&
+							! introCancelled
+						) {
+							introEnteredViewport = true;
+							introObserver.unobserve( frame );
+							introObserver.disconnect();
+							introObserver = null;
+							startIntroAnimation();
+						}
+					} );
+				},
+				{ root: null, rootMargin: '0px', threshold: 0.01 }
+			);
+			introObserver.observe( frame );
 		}
 
 		function setFromClientPosition( clientX, clientY ) {
@@ -153,6 +361,7 @@ import { cancelPendingPointerUpdate } from './pointer-lifecycle';
 			if ( pointerId !== null ) {
 				return;
 			}
+			cancelIntroAnimation();
 
 			pointerId = event.pointerId;
 			rect = frame.getBoundingClientRect();
@@ -164,6 +373,9 @@ import { cancelPendingPointerUpdate } from './pointer-lifecycle';
 				// Capture is a nicety; dragging still works without it.
 			}
 
+			// The default mousedown action (also emulated after a tap) would
+			// move focus off the handle again and break the keyboard controls.
+			event.preventDefault();
 			handle.focus( { preventScroll: true } );
 
 			// Wait for movement or release so a touch that starts on the image
@@ -220,27 +432,31 @@ import { cancelPendingPointerUpdate } from './pointer-lifecycle';
 				return;
 			}
 
+			const keys = [ 'PageDown', 'PageUp', 'Home', 'End' ];
+			if ( orientation !== 'vertical' ) {
+				keys.push( 'ArrowLeft', 'ArrowRight' );
+			}
+			if ( orientation !== 'horizontal' ) {
+				keys.push( 'ArrowDown', 'ArrowUp' );
+			}
+			if ( ! keys.includes( event.key ) ) {
+				return;
+			}
+
+			event.preventDefault();
+			cancelIntroAnimation();
 			const step = event.shiftKey ? LARGE_STEP : SMALL_STEP;
 			const current = Math.round( value );
 			const next = {
-				ArrowLeft:
-					orientation === 'vertical' ? undefined : current - step,
-				ArrowDown:
-					orientation === 'horizontal' ? undefined : current - step,
-				ArrowRight:
-					orientation === 'vertical' ? undefined : current + step,
-				ArrowUp:
-					orientation === 'horizontal' ? undefined : current + step,
+				ArrowLeft: current - step,
+				ArrowDown: current - step,
+				ArrowRight: current + step,
+				ArrowUp: current + step,
 				PageDown: current - LARGE_STEP,
 				PageUp: current + LARGE_STEP,
 				Home: 0,
 				End: 100,
 			}[ event.key ];
-			if ( next === undefined ) {
-				return;
-			}
-
-			event.preventDefault();
 			setValue( next );
 		}
 
@@ -249,7 +465,9 @@ import { cancelPendingPointerUpdate } from './pointer-lifecycle';
 		handle.removeAttribute( 'aria-hidden' );
 		handle.setAttribute( 'role', 'slider' );
 		handle.setAttribute( 'tabindex', '0' );
-		handle.setAttribute( 'aria-label', label );
+		if ( label ) {
+			handle.setAttribute( 'aria-label', label );
+		}
 		const instructions = frame.querySelector( '.ps-ba__instructions' );
 		if ( instructions && instructions.id ) {
 			handle.setAttribute( 'aria-describedby', instructions.id );
@@ -284,9 +502,22 @@ import { cancelPendingPointerUpdate } from './pointer-lifecycle';
 			endDrag( event, false );
 		} );
 		handle.addEventListener( 'keydown', onKeyDown );
+		frame.addEventListener( 'animationend', function ( event ) {
+			if (
+				event.target === handle &&
+				event.animationName === 'ps-ba-intro-handle' &&
+				frame.classList.contains( 'is-intro-animating' )
+			) {
+				frame.classList.remove( 'is-intro-animating' );
+				introCancelled = true;
+				setValue( introInitialValue );
+				removeIntroMotionListener();
+			}
+		} );
 
 		render();
 		frame.classList.add( 'is-ready' );
+		configureIntroAnimation();
 	}
 
 	function initAll() {

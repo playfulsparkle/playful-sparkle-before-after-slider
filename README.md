@@ -19,6 +19,7 @@ Create accessible before-and-after image comparisons in a responsive Gutenberg b
 - Optional before and after labels with independent top, center, or bottom positions and separate text/background colours.
 - One alternative text description and an optional caption for the complete comparison.
 - Optional lazy loading for both images.
+- Optional one-time introductory movement after the slider enters the viewport, with reduced-motion support.
 - Gutenberg alignment, anchor, and margin support.
 - Visible keyboard focus and styling for forced-colors mode.
 
@@ -57,8 +58,8 @@ unrelated URLs are rejected; URLs are never fetched.
 Both image attributes are required; if either is missing or cannot be resolved,
 the slider is not rendered.
 
-Optional attributes include `alt`,
-`caption`, `size_slug`, `lazy_load`, `orientation`, `position`,
+Optional attributes include `alt`, `caption`, `size_slug`, `lazy_load`,
+`intro_animation`, `orientation`, `position`,
 `border_radius`, `thumb_size`, `divider_width`, `handle_color`, and
 `icon_color`. Label attributes are `labels_enabled`, `before_label`,
 `after_label`, `before_label_position`, `after_label_position`,
@@ -80,6 +81,7 @@ The block settings are grouped in the Gutenberg sidebar into the following panel
 | After image      | Select or replace the second image from the Media Library. |
 | Aspect ratio     | Apply one ratio to both images. Choose **Original**, **Square - 1:1**, **Standard - 4:3**, **Portrait - 3:4**, **Classic Portrait - 2:3**, **Wide - 16:9**, or **Tall - 9:16**. |
 | Lazy load images | Enable lazy loading for both images, or disable it to load both images immediately for a slider near the top of the page. |
+| Enable introductory animation | Opt in to a short, one-time comparison movement when the slider enters the viewport. It waits for both images to load, stops at the configured starting position, and does not run for users with reduced motion enabled or after interaction. |
 
 The aspect ratio is shared because the before and after images are overlaid in one comparison frame: they must use the same frame shape. The after image determines the frame's height, while the before image is stretched over that frame. Allowing separate ratios could therefore give the before image an ineffective `aspect-ratio` setting and cause inconsistent crops. Choosing a ratio updates both images, while **Scale** and **Focal point** remain available separately for each image.
 
@@ -88,22 +90,22 @@ The aspect ratio is shared because the before and after images are overlaid in o
 | Setting     | Description |
 | ----------- | ----------- |
 | Resolution  | Choose the WordPress image size used to render the before image. |
-| Scale       | Available when the aspect ratio is not **Original**. Choose **Cover** or **Contain** to control how the image fills the selected frame. |
-| Focal point | Available when the aspect ratio is not **Original**. Choose the image crop position with a focal point picker. |
+| Scale       | Choose **Cover** or **Contain** to control how the image fills its display area. |
+| Focal point | Choose the image crop position with a focal point picker. |
 
 ### After image
 
 | Setting     | Description |
 | ----------- | ----------- |
 | Resolution  | Choose the WordPress image size used to render the after image. |
-| Scale       | Available when the aspect ratio is not **Original**. Choose **Cover** or **Contain** to control how the image fills the selected frame. |
-| Focal point | Available when the aspect ratio is not **Original**. Choose the image crop position with a focal point picker. |
+| Scale       | Choose **Cover** or **Contain** to control how the image fills its display area. |
+| Focal point | Choose the image crop position with a focal point picker. |
 
 For both image panels:
 
-- **Cover** fills the selected aspect ratio and may crop the image.
-- **Contain** shows the complete image inside the selected aspect ratio.
-- The help text next to **Scale** explains: "Choose how the image fills the selected aspect ratio."
+- **Cover** fills the image's display area and may crop the image.
+- **Contain** shows the complete image inside its display area.
+- The help text next to **Scale** explains: "Choose how the image fills its display area."
 - The focal point controls expose **Left** and **Top** percentage values.
 - **Resolution** affects the front-end image markup. The editor preview continues to use the image URL stored when it was selected.
 - **Contain** can leave empty bands in the frame where the other image becomes visible.
@@ -164,6 +166,12 @@ Accessibility also depends on the selected images and the context in which the b
 For support or to report a reproducible issue, contact [Playful Sparkle](https://playfulsparkle.com/) at [hello@playfulsparkle.com](mailto:hello@playfulsparkle.com).
 
 ## Changelog
+
+### 1.0.3
+
+- Added an opt-in, one-time introductory animation that runs after viewport entry and waits for both comparison images to load.
+- Smoothed and slowed the introductory animation, keeping the divider and image reveal synchronized.
+- Added the `intro_animation` shortcode option.
 
 ### 1.0.2
 

@@ -106,6 +106,76 @@
 	inset-inline-start: var(--ps-ba-pos, 50%);
 }
 
+@keyframes ps-ba-intro-handle {
+
+	0%,
+	100% {
+		inset-inline-start: var(--ps-ba-intro-x-0);
+		top: var(--ps-ba-intro-y-0);
+	}
+
+	12.5%,
+	62.5% {
+		inset-inline-start: var(--ps-ba-intro-x-1);
+		top: var(--ps-ba-intro-y-1);
+	}
+
+	37.5%,
+	87.5% {
+		inset-inline-start: var(--ps-ba-intro-x-2);
+		top: var(--ps-ba-intro-y-2);
+	}
+}
+
+@keyframes ps-ba-intro-reveal {
+
+	0%,
+	100% {
+		clip-path: var(--ps-ba-intro-clip-0);
+	}
+
+	12.5%,
+	62.5% {
+		clip-path: var(--ps-ba-intro-clip-1);
+	}
+
+	37.5%,
+	87.5% {
+		clip-path: var(--ps-ba-intro-clip-2);
+	}
+}
+
+@keyframes ps-ba-intro-line {
+
+	0%,
+	100% {
+		transform: var(--ps-ba-intro-transform-0);
+	}
+
+	12.5%,
+	62.5% {
+		transform: var(--ps-ba-intro-transform-1);
+	}
+
+	37.5%,
+	87.5% {
+		transform: var(--ps-ba-intro-transform-2);
+	}
+}
+
+.ps-ba__frame.is-intro-animating .ps-ba__handle {
+	animation: ps-ba-intro-handle 6s ease-in-out 1 both;
+}
+
+.ps-ba__frame.is-intro-animating .ps-ba__img--before {
+	animation: ps-ba-intro-reveal 6s ease-in-out 1 both;
+}
+
+.ps-ba__frame.is-intro-animating .ps-ba__line line {
+	transform-box: view-box;
+	animation: ps-ba-intro-line 6s ease-in-out 1 both;
+}
+
 .ps-ba__frame[data-orientation="vertical"] .ps-ba__thumb svg {
 	rotate: 90deg;
 }
@@ -217,5 +287,14 @@
 
 	.ps-ba__handle:focus-visible {
 		outline-color: Highlight;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.ps-ba__frame.is-intro-animating .ps-ba__handle,
+	.ps-ba__frame.is-intro-animating .ps-ba__img--before,
+	.ps-ba__frame.is-intro-animating .ps-ba__line line {
+		animation: none;
 	}
 }
