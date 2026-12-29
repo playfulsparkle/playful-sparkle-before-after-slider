@@ -18,6 +18,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/src/image-resolver.php';
+
 /**
  * Load bundled PHP translations as a fallback on WordPress 6.6 and 6.7.
  *
@@ -103,8 +105,12 @@ add_action( 'init', 'playfulsparkle_before_after_register_block', 10 );
 function playfulsparkle_before_after_slider_shortcode( $attributes ) {
 	$attributes = is_array( $attributes ) ? $attributes : array();
 
-	$before_id = absint( $attributes['before_id'] ?? $attributes['beforeId'] ?? $attributes['before'] ?? 0 );
-	$after_id  = absint( $attributes['after_id'] ?? $attributes['afterId'] ?? $attributes['after'] ?? 0 );
+	$before_id = array_key_exists( 'before_image', $attributes )
+		? playfulsparkle_before_after_slider_resolve_image( $attributes['before_image'] )
+		: 0;
+	$after_id = array_key_exists( 'after_image', $attributes )
+		? playfulsparkle_before_after_slider_resolve_image( $attributes['after_image'] )
+		: 0;
 
 	$boolean_attribute = static function ( $value, $default ) {
 		if ( null === $value ) {

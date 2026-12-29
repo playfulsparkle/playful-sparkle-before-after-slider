@@ -179,6 +179,77 @@ if ( 2 === count( $playfulsparkle_before_after_ids ) ) {
 		false !== strpos( $playfulsparkle_before_after_output, 'Use the arrow keys, Page Up, Page Down, Home, or End to adjust the comparison.' ),
 		'The slider has visually hidden keyboard instructions.'
 	);
+
+	$playfulsparkle_before_after_before_meta = get_post_meta( $playfulsparkle_before_after_ids[0], '_wp_attached_file', true );
+	$playfulsparkle_before_after_after_meta  = get_post_meta( $playfulsparkle_before_after_ids[1], '_wp_attached_file', true );
+
+	$playfulsparkle_before_after_assert(
+		playfulsparkle_before_after_slider_resolve_image( (string) $playfulsparkle_before_after_ids[0] ) === $playfulsparkle_before_after_ids[0],
+		'A valid numeric attachment ID is resolved.'
+	);
+	$playfulsparkle_before_after_assert(
+		0 === playfulsparkle_before_after_slider_resolve_image( '123abc' ),
+		'A non-numeric attachment ID string is not coerced to an ID.'
+	);
+	$playfulsparkle_before_after_assert(
+		0 === playfulsparkle_before_after_slider_resolve_image( '999999999' ),
+		'A missing attachment ID is rejected.'
+	);
+	$playfulsparkle_before_after_assert(
+		playfulsparkle_before_after_slider_resolve_image( '/' . $playfulsparkle_before_after_before_meta ) === $playfulsparkle_before_after_ids[0],
+		'A leading-slash uploads-relative path is resolved.'
+	);
+	$playfulsparkle_before_after_assert(
+		playfulsparkle_before_after_slider_find_attachment_by_meta_value( $playfulsparkle_before_after_before_meta ) === $playfulsparkle_before_after_ids[0],
+		'An exact relative uploads path is resolved.'
+	);
+	$playfulsparkle_before_after_assert(
+		is_string( $playfulsparkle_before_after_before_meta ) &&
+		trailingslashit( $playfulsparkle_before_after_uploads['baseurl'] ) . $playfulsparkle_before_after_before_meta !== '',
+		'A local uploads URL can be constructed from the configured uploads URL.'
+	);
+	$playfulsparkle_before_after_before_url = trailingslashit( $playfulsparkle_before_after_uploads['baseurl'] ) . $playfulsparkle_before_after_before_meta;
+	$playfulsparkle_before_after_assert(
+		playfulsparkle_before_after_slider_resolve_media_url( $playfulsparkle_before_after_before_url ) === $playfulsparkle_before_after_ids[0],
+		'A configured local Media Library URL is resolved.'
+	);
+	$playfulsparkle_before_after_assert(
+		0 === playfulsparkle_before_after_slider_resolve_media_url( 'https://example.com/remote/before.png' ),
+		'An external domain is rejected.'
+	);
+
+	$playfulsparkle_before_after_query_count = (int) $wpdb->num_queries;
+	playfulsparkle_before_after_slider_resolve_image( '/psba-cache/psba-cache-probe.webp' );
+	$playfulsparkle_before_after_first_resolution_query_count = (int) $wpdb->num_queries;
+	playfulsparkle_before_after_slider_resolve_image( '/psba-cache/psba-cache-probe.webp' );
+	$playfulsparkle_before_after_assert(
+		$playfulsparkle_before_after_first_resolution_query_count > $playfulsparkle_before_after_query_count &&
+		$playfulsparkle_before_after_first_resolution_query_count === (int) $wpdb->num_queries,
+		'Request-level path resolution caching avoids repeated database queries.'
+	);
+
+	$playfulsparkle_before_after_shortcode_output = do_shortcode(
+		'[playful-sparkle-before-after-slider before_image="' . $playfulsparkle_before_after_ids[0] . '" after_image="' . $playfulsparkle_before_after_ids[1] . '"]'
+	);
+	$playfulsparkle_before_after_assert(
+		false !== strpos( $playfulsparkle_before_after_shortcode_output, '<figure' ),
+		'The before_image and after_image attachment-ID attributes render.'
+	);
+
+	$playfulsparkle_before_after_uploads_url_path = wp_parse_url( $playfulsparkle_before_after_uploads['baseurl'], PHP_URL_PATH );
+	if ( is_string( $playfulsparkle_before_after_uploads_url_path ) ) {
+		$playfulsparkle_before_after_path_output = do_shortcode(
+			'[playful-sparkle-before-after-slider before_image="' . esc_attr( trailingslashit( $playfulsparkle_before_after_uploads_url_path ) . $playfulsparkle_before_after_before_meta ) .
+			'" after_image="' . esc_attr( trailingslashit( $playfulsparkle_before_after_uploads_url_path ) . $playfulsparkle_before_after_after_meta ) .
+			'" orientation="horizontal" position="50"]'
+		);
+		$playfulsparkle_before_after_assert(
+			2 === substr_count( $playfulsparkle_before_after_path_output, '<img ' ),
+			'Root-relative uploads URL paths render both shortcode images.'
+		);
+	} else {
+		$playfulsparkle_before_after_failures[] = 'Could not obtain the configured uploads URL path.';
+	}
 }
 
 foreach ( $playfulsparkle_before_after_ids as $playfulsparkle_before_after_id ) {

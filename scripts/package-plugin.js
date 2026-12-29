@@ -17,6 +17,7 @@ const maxSizeBytes = 10 * 1024 * 1024;
 
 const requiredFiles = [
 	`${ pluginSlug }.php`,
+	'src/image-resolver.php',
 	'build/block.json',
 	'build/index.asset.php',
 	'build/index.css',

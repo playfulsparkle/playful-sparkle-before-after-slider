@@ -35,6 +35,10 @@ Create accessible before-and-after image comparisons in a responsive Gutenberg b
 The plugin is a native Gutenberg block and can also be embedded in page
 builders that support WordPress shortcodes:
 
+```text
+[playful-sparkle-before-after-slider before_image="145" after_image="146" orientation="horizontal" position="50"]
+```
+
 | Builder        | Integration                                                |
 | -------------- | ---------------------------------------------------------- |
 | Elementor      | Use a Shortcode widget.                                    |
@@ -44,13 +48,17 @@ builders that support WordPress shortcodes:
 | Bricks         | Insert a Shortcode element or use PHP/shortcode rendering. |
 | Beaver Builder | Insert an HTML module or a shortcode-enabled text module.  |
 
-Example:
+The `before_image` and `after_image` attributes each accept a positive numeric
+Media Library image attachment ID, an uploads-relative path containing its directory
+and filename (with or without a leading slash), a root-relative path under the
+configured uploads URL, or a full HTTP(S) URL under that uploads URL. Inputs
+must resolve to existing Media Library image attachments. Bare filenames and
+external or unrelated URLs are not accepted.
 
-```text
-[playful-sparkle-before-after-slider before_id="123" after_id="456" orientation="horizontal" position="50"]
-```
+Both image attributes are required; if either is missing or cannot be resolved,
+the slider is not rendered.
 
-Image IDs must reference the WordPress Media Library. Optional attributes include `alt`,
+Optional attributes include `alt`,
 `caption`, `size_slug`, `lazy_load`, `orientation`, `position`,
 `border_radius`, `thumb_size`, `divider_width`, `handle_color`, and
 `icon_color`. Label attributes are `labels_enabled`, `before_label`,
@@ -155,6 +163,12 @@ Accessibility also depends on the selected images and the context in which the b
 ## Support
 
 For support or to report a reproducible issue, contact [Playful Sparkle](https://playfulsparkle.com/) at [hello@playfulsparkle.com](mailto:hello@playfulsparkle.com).
+
+## Changelog
+
+### 1.0.2
+
+- Added shortcode image resolution for attachment IDs, relative uploads paths, and configured uploads URLs.
 
 ## License
 

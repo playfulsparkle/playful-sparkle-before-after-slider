@@ -44,9 +44,17 @@ The plugin is a native Gutenberg block and can also be embedded in Elementor,
 Divi, WPBakery, Bricks, and Beaver Builder through their shortcode or HTML
 modules.
 
-Example:
+[playful-sparkle-before-after-slider before_image="145" after_image="146" orientation="horizontal" position="50"]
 
-[playful-sparkle-before-after-slider before_id="123" after_id="456" orientation="horizontal" position="50"]
+The before_image and after_image attributes each accept a positive numeric
+Media Library image attachment ID, an uploads-relative path containing its directory
+and filename (with or without a leading slash), a root-relative path under the
+configured uploads URL, or a full HTTP(S) URL under that uploads URL. Inputs
+must resolve to existing Media Library image attachments. Bare filenames and
+external or unrelated URLs are not accepted.
+
+Both image attributes are required. If either is missing or cannot be resolved,
+the slider is not rendered.
 
 Optional attributes include alt, caption, size_slug, before_size_slug,
 after_size_slug, aspect_ratio, before_scale, after_scale,
@@ -138,6 +146,9 @@ Accessibility also depends on the selected images and the context in which the b
 For support or to report a reproducible issue, contact Playful Sparkle at hello@playfulsparkle.com.
 
 == Changelog ==
+
+= 1.0.2 =
+* Added shortcode image resolution for attachment IDs, relative uploads paths, and configured uploads URLs.
 
 = 1.0.1 =
 * Code cleanup
