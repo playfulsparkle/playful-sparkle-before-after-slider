@@ -46,12 +46,11 @@ modules.
 
 [playful-sparkle-before-after-slider before_image="145" after_image="146" orientation="horizontal" position="50"]
 
-The before_image and after_image attributes each accept a positive numeric
-Media Library image attachment ID, an uploads-relative path containing its directory
-and filename (with or without a leading slash), a root-relative path under the
-configured uploads URL, or a full HTTP(S) URL under that uploads URL. Inputs
-must resolve to existing Media Library image attachments. Bare filenames and
-external or unrelated URLs are not accepted.
+Replace the example IDs with existing Media Library image attachment IDs. Each
+before_image and after_image value can also be a root-relative path under
+the configured uploads URL, or a full HTTP(S) URL under that same uploads URL.
+Each value must resolve uniquely to an existing image attachment. External or
+unrelated URLs are rejected; URLs are never fetched.
 
 Both image attributes are required. If either is missing or cannot be resolved,
 the slider is not rendered.
@@ -148,7 +147,7 @@ For support or to report a reproducible issue, contact Playful Sparkle at hello@
 == Changelog ==
 
 = 1.0.2 =
-* Added shortcode image resolution for attachment IDs, relative uploads paths, and configured uploads URLs.
+* Restricted shortcode image inputs to attachment IDs and paths or URLs under the configured uploads URL.
 
 = 1.0.1 =
 * Code cleanup

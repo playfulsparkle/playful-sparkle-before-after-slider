@@ -1,6 +1,6 @@
 <?php
 /**
- * Unified shortcode image resolution helpers.
+ * Shortcode image attachment resolution.
  *
  * @package playful-sparkle-before-after-slider
  */
@@ -8,9 +8,9 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Resolve an image input to a validated attachment ID.
+ * Resolve a shortcode image input to a validated attachment ID.
  *
- * @param mixed $input Shortcode image input.
+ * @param mixed $input Attachment ID, root-relative uploads path, or uploads URL.
  * @return int Attachment ID, or zero when unresolved.
  */
 function playfulsparkle_before_after_slider_resolve_image( $input ) {
@@ -18,103 +18,47 @@ function playfulsparkle_before_after_slider_resolve_image( $input ) {
 		return 0;
 	}
 
-	$input = trim( (string) $input );
-	if ( '' === $input ) {
+	$input = (string) $input;
+	if ( '' === $input || preg_match( '/[\x00-\x1F\x7F]/', $input ) ) {
 		return 0;
 	}
 
-	$type = playfulsparkle_before_after_slider_classify_image_input( $input );
-
-	$blog_id = function_exists( 'get_current_blog_id' ) ? (int) get_current_blog_id() : 1;
-	$cache_key = $blog_id . '|' . $type . '|' . hash( 'sha256', $input );
-
-	static $resolution_cache = array();
-
-	if ( array_key_exists( $cache_key, $resolution_cache ) ) {
-		return $resolution_cache[ $cache_key ];
+	static $cache = array();
+	$key = get_current_blog_id() . '|' . hash( 'sha256', $input );
+	if ( array_key_exists( $key, $cache ) ) {
+		return $cache[ $key ];
 	}
 
-	$result = 0;
-
-	switch ( $type ) {
-		case 'attachment_id':
-			$result = playfulsparkle_before_after_slider_resolve_attachment_id( $input );
-			break;
-		case 'url':
-			$result = playfulsparkle_before_after_slider_resolve_media_url( $input );
-			break;
-		case 'relative_path':
-			$result = playfulsparkle_before_after_slider_resolve_relative_path( $input );
-			break;
+	$id = 0;
+	if ( ctype_digit( $input ) ) {
+		$digits = ltrim( $input, '0' );
+		$max    = (string) PHP_INT_MAX;
+		if ( '' !== $digits && ( strlen( $digits ) < strlen( $max ) || ( strlen( $digits ) === strlen( $max ) && strcmp( $digits, $max ) <= 0 ) ) ) {
+			$id = playfulsparkle_before_after_slider_validate_attachment_id( (int) $digits );
+		}
+	} elseif ( '/' === $input[0] || preg_match( '#^https?://#i', $input ) ) {
+		$id = playfulsparkle_before_after_slider_resolve_upload_reference( $input );
 	}
 
-	$resolution_cache[ $cache_key ] = $result;
-	return $result;
+	$cache[ $key ] = $id;
+	return $id;
 }
 
 /**
- * Classify an image input without accepting partial numeric IDs.
- *
- * @param string $input Raw input.
- * @return string Input type.
- */
-function playfulsparkle_before_after_slider_classify_image_input( $input ) {
-	if ( preg_match( '/^[0-9]+$/', $input ) ) {
-		return 'attachment_id';
-	}
-
-	if ( preg_match( '#^https?://#i', $input ) ) {
-		return 'url';
-	}
-
-	if ( false !== strpos( $input, '/' ) ) {
-		return 'relative_path';
-	}
-
-	return 'invalid';
-}
-
-/**
- * Resolve a strictly numeric attachment ID.
- *
- * @param string $input Numeric input.
- * @return int Valid attachment ID, or zero.
- */
-function playfulsparkle_before_after_slider_resolve_attachment_id( $input ) {
-	if ( ! preg_match( '/^[0-9]+$/', $input ) ) {
-		return 0;
-	}
-
-	$id = (int) $input;
-	if ( $id <= 0 ) {
-		return 0;
-	}
-
-	return playfulsparkle_before_after_slider_validate_attachment_id( $id );
-}
-
-/**
- * Validate that an attachment belongs to the current site and is an image.
+ * Validate an image attachment on the current site.
  *
  * @param int $id Attachment ID.
  * @return int Valid attachment ID, or zero.
  */
 function playfulsparkle_before_after_slider_validate_attachment_id( $id ) {
-	$id = (int) $id;
-	if ( $id <= 0 || ! function_exists( 'get_post' ) ) {
-		return 0;
-	}
-
 	$post = get_post( $id );
-	if ( ! $post || 'attachment' !== get_post_type( $post ) ) {
-		return 0;
-	}
-
-	if ( 'trash' === get_post_status( $post ) ) {
-		return 0;
-	}
-
-	if ( function_exists( 'wp_attachment_is_image' ) && ! wp_attachment_is_image( $id ) ) {
+	if (
+		! $post ||
+		'attachment' !== $post->post_type ||
+		'trash' === $post->post_status ||
+		0 !== strpos( $post->post_mime_type, 'image/' ) ||
+		! wp_attachment_is_image( $post )
+	) {
 		return 0;
 	}
 
@@ -122,85 +66,91 @@ function playfulsparkle_before_after_slider_validate_attachment_id( $id ) {
 }
 
 /**
- * Reject traversal and malformed encoded path segments.
+ * Resolve a root-relative path or absolute URL under the configured uploads URL.
  *
- * @param string $path Path to validate.
- * @return bool True when safe.
+ * @param string $input Root-relative path or absolute URL.
+ * @return int Valid unique attachment ID, or zero.
  */
-function playfulsparkle_before_after_slider_is_safe_relative_path( $path ) {
-	if ( '' === $path || "\0" === substr( $path, 0, 1 ) || preg_match( '/[\x00-\x1F\x7F]/', $path ) ) {
-		return false;
+function playfulsparkle_before_after_slider_resolve_upload_reference( $input ) {
+	if ( false !== strpos( $input, '\\' ) || false !== strpos( $input, '?' ) || false !== strpos( $input, '#' ) ) {
+		return 0;
 	}
 
-	if ( preg_match( '/%(?![0-9A-Fa-f]{2})/', $path ) ) {
-		return false;
+	$uploads = wp_get_upload_dir();
+	if ( empty( $uploads['baseurl'] ) || ! empty( $uploads['error'] ) ) {
+		return 0;
 	}
 
-	if ( preg_match( '/%(?:2f|5c|2e)/i', $path ) ) {
-		return false;
+	$base = wp_parse_url( $uploads['baseurl'] );
+	if (
+		! is_array( $base ) ||
+		empty( $base['scheme'] ) ||
+		empty( $base['host'] ) ||
+		! in_array( strtolower( $base['scheme'] ), array( 'http', 'https' ), true ) ||
+		isset( $base['user'] ) || isset( $base['pass'] ) ||
+		isset( $base['query'] ) || isset( $base['fragment'] ) ||
+		( isset( $base['port'] ) && 0 === $base['port'] )
+	) {
+		return 0;
+	}
+
+	if ( '/' === $input[0] ) {
+		$path = $input;
+	} else {
+		$url = wp_parse_url( $input );
+		if (
+			! is_array( $url ) ||
+			empty( $url['scheme'] ) || empty( $url['host'] ) || ! isset( $url['path'] ) ||
+			isset( $url['user'] ) || isset( $url['pass'] ) ||
+			strtolower( $url['scheme'] ) !== strtolower( $base['scheme'] ) ||
+			strtolower( $url['host'] ) !== strtolower( $base['host'] )
+		) {
+			return 0;
+		}
+
+		$default_port = 'https' === strtolower( $base['scheme'] ) ? 443 : 80;
+		if ( ( $url['port'] ?? $default_port ) !== ( $base['port'] ?? $default_port ) ) {
+			return 0;
+		}
+		$path = $url['path'];
+	}
+
+	if (
+		'' === $path || '/' !== $path[0] ||
+		preg_match( '/%(?![0-9a-f]{2})|%(?:2f|5c)/i', $path )
+	) {
+		return 0;
 	}
 
 	$path = rawurldecode( $path );
-	if ( false !== strpos( $path, '%' ) ) {
-		return false;
+	if ( preg_match( '/[\x00-\x1F\x7F\\\\]|%(?:2e|2f|5c|25)/i', $path ) ) {
+		return 0;
 	}
-	if ( false === strpos( $path, "\0" ) && false === strpos( $path, '\\' ) ) {
-		$segments = preg_split( '#/+#', str_replace( '\\', '/', $path ) );
-		foreach ( (array) $segments as $segment ) {
-			if ( '' === $segment || '.' === $segment || '..' === $segment ) {
-				return false;
-			}
+	foreach ( explode( '/', substr( $path, 1 ) ) as $segment ) {
+		if ( '' === $segment || '.' === $segment || '..' === $segment ) {
+			return 0;
 		}
-		return true;
 	}
 
-	return false;
-}
-
-/**
- * Resolve an exact relative uploads path.
- *
- * @param string $input Relative path, optionally beginning with a slash.
- * @return int Valid attachment ID, or zero.
- */
-function playfulsparkle_before_after_slider_resolve_relative_path( $input ) {
-	if ( preg_match( '/^[A-Za-z]:[\\\\\/]/', $input ) || false !== strpos( $input, '\\' ) ) {
+	$base_path = rtrim( rawurldecode( $base['path'] ?? '' ), '/' );
+	if ( 0 !== strpos( $path, $base_path . '/' ) ) {
 		return 0;
 	}
+	$relative = substr( $path, strlen( $base_path ) + 1 );
 
-	$normalized = trim( $input );
-	if ( '/' === substr( $normalized, 0, 1 ) ) {
-		$normalized = substr( $normalized, 1 );
-	}
-
-	if ( false === playfulsparkle_before_after_slider_is_safe_relative_path( $normalized ) ) {
-		return 0;
-	}
-
-	$normalized = rawurldecode( $normalized );
-
-	return playfulsparkle_before_after_slider_find_attachment_by_meta_value( $normalized );
-}
-
-/**
- * Find an attachment by an exact _wp_attached_file value.
- *
- * @param string $meta_value Relative uploads path.
- * @return int Valid unique attachment ID, or zero.
- */
-function playfulsparkle_before_after_slider_find_attachment_by_meta_value( $meta_value ) {
 	$attachments = get_posts(
 		array(
 			'post_type'              => 'attachment',
-			'post_status'            => array_values( array_diff( get_post_stati(), array( 'trash', 'auto-draft' ) ) ),
+			'post_status'            => array_values( array_diff( get_post_stati(), array( 'trash' ) ) ),
 			'post_mime_type'         => 'image',
 			'posts_per_page'         => 2,
 			'fields'                 => 'ids',
 			'meta_query'             => array(
 				array(
 					'key'     => '_wp_attached_file',
-					'value'   => $meta_value,
+					'value'   => $relative,
 					'compare' => '=',
+					'type'    => 'BINARY',
 				),
 			),
 			'update_post_meta_cache' => false,
@@ -208,136 +158,7 @@ function playfulsparkle_before_after_slider_find_attachment_by_meta_value( $meta
 		)
 	);
 
-	return playfulsparkle_before_after_slider_unique_valid_attachment( $attachments );
-}
-
-/**
- * Return a result only when exactly one candidate is a valid image.
- *
- * @param array $ids Candidate attachment IDs.
- * @return int Valid unique attachment ID, or zero.
- */
-function playfulsparkle_before_after_slider_unique_valid_attachment( $ids ) {
-	$valid = array();
-	foreach ( (array) $ids as $id ) {
-		$id = (int) $id;
-		if ( $id <= 0 ) {
-			continue;
-		}
-		$valid_id = playfulsparkle_before_after_slider_validate_attachment_id( $id );
-		if ( $valid_id && ! in_array( $valid_id, $valid, true ) ) {
-			$valid[] = $valid_id;
-		}
-	}
-
-	return 1 === count( $valid ) ? $valid[0] : 0;
-}
-
-/**
- * Normalize an origin host and effective port.
- *
- * @param array $parts Parsed URL parts.
- * @return array|null Host and port pair.
- */
-function playfulsparkle_before_after_slider_url_origin( $parts ) {
-	if ( empty( $parts['host'] ) ) {
-		return null;
-	}
-
-	$host = strtolower( trim( $parts['host'], '[]' ) );
-	$port = isset( $parts['port'] ) ? (int) $parts['port'] : 0;
-	if ( 0 === $port ) {
-		$scheme = strtolower( $parts['scheme'] ?? '' );
-		$port = 'https' === $scheme ? 443 : 80;
-	}
-
-	return array( strtolower( $parts['scheme'] ?? '' ), $host, $port );
-}
-
-/**
- * Resolve a configured local uploads URL.
- *
- * @param string $input Candidate URL.
- * @return int Valid attachment ID, or zero.
- */
-function playfulsparkle_before_after_slider_resolve_media_url( $input ) {
-	if (
-		! preg_match( '#^https?://#i', $input ) ||
-		false !== strpos( $input, '?' ) ||
-		false !== strpos( $input, '#' )
-	) {
-		return 0;
-	}
-
-	$candidate = parse_url( $input );
-	if ( false === $candidate || empty( $candidate['scheme'] ) || empty( $candidate['host'] ) || ! isset( $candidate['path'] ) ) {
-		return 0;
-	}
-
-	$scheme = strtolower( $candidate['scheme'] );
-	if ( 'http' !== $scheme && 'https' !== $scheme ) {
-		return 0;
-	}
-	if ( isset( $candidate['user'] ) || isset( $candidate['pass'] ) ) {
-		return 0;
-	}
-
-	if ( ! function_exists( 'wp_upload_dir' ) ) {
-		return 0;
-	}
-
-	$uploads = wp_upload_dir();
-	if ( empty( $uploads['baseurl'] ) || ! empty( $uploads['error'] ) ) {
-		return 0;
-	}
-
-	$base = parse_url( $uploads['baseurl'] );
-	if ( false === $base || empty( $base['scheme'] ) || empty( $base['host'] ) || ! isset( $base['path'] ) ) {
-		return 0;
-	}
-
-	$candidate_origin = playfulsparkle_before_after_slider_url_origin( $candidate );
-	$base_origin = playfulsparkle_before_after_slider_url_origin( $base );
-	if ( null === $candidate_origin || null === $base_origin || $candidate_origin !== $base_origin ) {
-		return 0;
-	}
-
-	$raw_candidate_path = $candidate['path'];
-	$raw_base_path = rtrim( rawurldecode( $base['path'] ), '/' );
-	if (
-		false === playfulsparkle_before_after_slider_is_safe_relative_path( ltrim( $raw_candidate_path, '/' ) ) ||
-		preg_match( '/%(?![0-9A-Fa-f]{2})/', $raw_candidate_path )
-	) {
-		return 0;
-	}
-
-	$candidate_path = rawurldecode( $raw_candidate_path );
-	if ( '' === $candidate_path || 0 !== strpos( $candidate_path, $raw_base_path . '/' ) ) {
-		return 0;
-	}
-
-	$relative = substr( $candidate_path, strlen( $raw_base_path ) + 1 );
-	if (
-		'' === $relative ||
-		false === playfulsparkle_before_after_slider_is_safe_relative_path( $relative )
-	) {
-		return 0;
-	}
-
-	$id = 0;
-	if ( function_exists( 'attachment_url_to_postid' ) ) {
-		$id = (int) attachment_url_to_postid( $input );
-	}
-
-	if ( $id > 0 ) {
-		$id = playfulsparkle_before_after_slider_validate_attachment_id( $id );
-		if ( $id > 0 ) {
-			$meta_value = get_post_meta( $id, '_wp_attached_file', true );
-			if ( is_string( $meta_value ) && $meta_value === $relative ) {
-				return $id;
-			}
-		}
-	}
-
-	return playfulsparkle_before_after_slider_find_attachment_by_meta_value( $relative );
+	return 1 === count( $attachments )
+		? playfulsparkle_before_after_slider_validate_attachment_id( (int) reset( $attachments ) )
+		: 0;
 }
