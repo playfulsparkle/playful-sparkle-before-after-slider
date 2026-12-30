@@ -14,6 +14,12 @@ const excludedDirectories = new Set( [
 	'vendor',
 ] );
 
+/**
+ * Recursively find maintained PHP source files while skipping dependencies.
+ *
+ * @param {string} directory Directory to inspect.
+ * @return {string[]} Absolute PHP file paths.
+ */
 function findPhpFiles( directory ) {
 	const files = [];
 

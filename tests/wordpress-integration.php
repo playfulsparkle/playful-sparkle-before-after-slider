@@ -14,6 +14,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 global $wpdb;
 
 $playfulsparkle_before_after_failures = array();
+/**
+ * Record a failed integration assertion while continuing the smoke test.
+ *
+ * @param bool   $condition Result of the assertion.
+ * @param string $message   Failure description.
+ * @return void
+ */
 $playfulsparkle_before_after_assert  = static function ( $condition, $message ) use ( &$playfulsparkle_before_after_failures ) {
 	if ( ! $condition ) {
 		$playfulsparkle_before_after_failures[] = $message;
@@ -277,11 +284,27 @@ if ( 2 === count( $playfulsparkle_before_after_ids ) ) {
 	);
 
 	$playfulsparkle_before_after_http_requests = 0;
+	/**
+	 * Fail the integration test if image resolution performs an HTTP request.
+	 *
+	 * Hooked temporarily to `pre_http_request`.
+	 *
+	 * @param mixed ...$args Hook arguments.
+	 * @return WP_Error Unexpected-request error.
+	 */
 	$playfulsparkle_before_after_block_http = static function () use ( &$playfulsparkle_before_after_http_requests ) {
 		++$playfulsparkle_before_after_http_requests;
 		return new WP_Error( 'unexpected_http_request', 'Unexpected HTTP request during image resolution.' );
 	};
 	add_filter( 'pre_http_request', $playfulsparkle_before_after_block_http );
+	/**
+	 * Override the uploads base URL for custom-directory resolution testing.
+	 *
+	 * Hooked temporarily to `upload_dir`.
+	 *
+	 * @param array<string, mixed> $uploads WordPress uploads directory data.
+	 * @return array<string, mixed> Modified uploads directory data.
+	 */
 	$playfulsparkle_before_after_custom_uploads = static function ( $uploads ) {
 		$uploads['baseurl'] = 'https://cdn.example.invalid/custom/media';
 		return $uploads;

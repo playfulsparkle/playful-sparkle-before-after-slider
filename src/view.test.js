@@ -4,6 +4,12 @@ describe( 'introductory animation interaction', () => {
 	let observer;
 	let mutationObserver;
 
+	/**
+	 * Build a slider fixture, load the frontend module and enter the viewport.
+	 *
+	 * @param {'horizontal'|'vertical'|'diagonal'} orientation Slider orientation.
+	 * @return {HTMLElement} The created frame element.
+	 */
 	function initializeSlider( orientation = 'diagonal' ) {
 		document.body.innerHTML = `
 			<div class="ps-ba__frame" data-ps-ba data-intro-animation="true"
@@ -36,19 +42,33 @@ describe( 'introductory animation interaction', () => {
 			removeEventListener: jest.fn(),
 		} );
 		window.IntersectionObserver = class {
+			/**
+			 * Capture an IntersectionObserver callback for test-triggered entries.
+			 *
+			 * @param {(entries: IntersectionObserverEntry[]) => void} callback Observer callback.
+			 */
 			constructor( callback ) {
 				this.callback = callback;
 				observer = this;
 			}
+			/** @return {void} */
 			observe() {}
+			/** @return {void} */
 			unobserve() {}
+			/** @return {void} */
 			disconnect() {}
 		};
 		window.MutationObserver = class {
+			/**
+			 * Capture a MutationObserver callback for test-triggered mutations.
+			 *
+			 * @param {(mutations: MutationRecord[]) => void} callback Observer callback.
+			 */
 			constructor( callback ) {
 				this.callback = callback;
 				mutationObserver = this;
 			}
+			/** @return {void} */
 			observe() {}
 		};
 	} );

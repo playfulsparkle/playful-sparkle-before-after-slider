@@ -1,3 +1,13 @@
+/**
+ * Calculate the clip polygon and divider line for diagonal orientation.
+ *
+ * Invalid values use the 50 percent midpoint fallback; finite numeric strings
+ * and numbers are accepted and clamped to the 0-100 range.
+ *
+ * @param {number|string|null|undefined} position Percentage position.
+ * @return {{clipPath: string, line: {x1: number, y1: number, x2: number, y2: number}}}
+ * CSS polygon and SVG line coordinates.
+ */
 export function getDiagonalGeometry( position ) {
 	let safePosition = 50;
 	const isNumericString =

@@ -101,6 +101,12 @@ if ( 'vertical' === $playfulsparkle_before_after_orientation ) {
 }
 
 $playfulsparkle_before_after_line_coordinates = array_map(
+	/**
+	 * Format a geometry coordinate without insignificant trailing zeroes.
+	 *
+	 * @param int|float $coordinate Coordinate to normalize.
+	 * @return string Compact decimal coordinate.
+	 */
 	static function ( $coordinate ) {
 		return rtrim( rtrim( number_format( (float) $coordinate, 4, '.', '' ), '0' ), '.' );
 	},
@@ -133,11 +139,30 @@ $playfulsparkle_before_after_image_attrs = array(
 	'draggable' => 'false',
 );
 
+/**
+ * Convert a supported aspect-ratio attribute into a CSS aspect-ratio value.
+ *
+ * @param mixed $value Raw aspect-ratio setting.
+ * @return string CSS value using slash-separated dimensions, or an empty string.
+ */
 $playfulsparkle_before_after_aspect_css = static function ( $value ) {
 	$allowed = array( '1:1', '4:3', '3:4', '2:3', '16:9', '9:16' );
-	return in_array( is_string( $value ) ? sanitize_key( str_replace( ':', '-', $value ) ) : '', array_map( static function ( $ratio ) {
-		return str_replace( ':', '-', $ratio );
-	}, $allowed ), true ) ? str_replace( '-', ' / ', sanitize_key( str_replace( ':', '-', $value ) ) ) : '';
+	return in_array(
+		is_string( $value ) ? sanitize_key( str_replace( ':', '-', $value ) ) : '',
+		array_map(
+			/**
+			 * Normalize an aspect-ratio key for the allow-list comparison.
+			 *
+			 * @param string $ratio Aspect-ratio notation.
+			 * @return string Sanitized comparison key.
+			 */
+			static function ( $ratio ) {
+				return str_replace( ':', '-', $ratio );
+			},
+			$allowed
+		),
+		true
+	) ? str_replace( '-', ' / ', sanitize_key( str_replace( ':', '-', $value ) ) ) : '';
 };
 
 // One ratio for both images.

@@ -18,10 +18,25 @@ import {
 	const LARGE_STEP = 10;
 	const initializedFrames = new WeakMap();
 
+	/**
+	 * Clamp a slider percentage to the supported 0-100 range.
+	 *
+	 * @param {number} value Raw percentage.
+	 * @return {number} Constrained percentage.
+	 */
 	function clamp( value ) {
 		return Math.min( 100, Math.max( 0, value ) );
 	}
 
+	/**
+	 * Initialize pointer, keyboard and intro-animation behavior for one frame.
+	 *
+	 * Initialization is deduplicated through a WeakMap and the `is-ready` class.
+	 * The function also stores teardown state for sliders removed from the DOM.
+	 *
+	 * @param {HTMLElement} frame Slider frame element.
+	 * @return {void}
+	 */
 	function init( frame ) {
 		if (
 			initializedFrames.has( frame ) ||
@@ -59,6 +74,11 @@ import {
 		let pendingPosition = null;
 		let frameRequest = 0;
 
+		/**
+		 * Synchronize visual geometry and ARIA state with the current value.
+		 *
+		 * @return {void}
+		 */
 		function render() {
 			frame.style.setProperty( '--ps-ba-pos', value + '%' );
 			if ( orientation === 'diagonal' ) {
@@ -93,6 +113,12 @@ import {
 			}
 		}
 
+		/**
+		 * Clamp and apply a new slider position.
+		 *
+		 * @param {number} next Requested percentage.
+		 * @return {void}
+		 */
 		function setValue( next ) {
 			value = clamp( next );
 			render();
@@ -110,6 +136,11 @@ import {
 		let introFailed = false;
 		const introImageListeners = [];
 
+		/**
+		 * Remove the reduced-motion preference change listener when present.
+		 *
+		 * @return {void}
+		 */
 		function removeIntroMotionListener() {
 			if ( ! introMotionQuery || ! introMotionChange ) {
 				return;
@@ -117,6 +148,14 @@ import {
 			introMotionQuery.removeEventListener( 'change', introMotionChange );
 		}
 
+		/**
+		 * Cancel intro animation and preserve a live handle position when possible.
+		 *
+		 * This also disconnects viewport observation and the motion-preference
+		 * listener so cancelled or completed sliders do not retain observers.
+		 *
+		 * @return {void}
+		 */
 		function cancelIntroAnimation() {
 			if ( introCancelled ) {
 				return;
@@ -159,6 +198,11 @@ import {
 			removeIntroMotionListener();
 		}
 
+		/**
+		 * Start the intro animation once prerequisites and viewport state are met.
+		 *
+		 * @return {void}
+		 */
 		function startIntroAnimation() {
 			if (
 				introStarted ||
@@ -187,6 +231,13 @@ import {
 			frame.classList.add( 'is-intro-animating' );
 		}
 
+		/**
+		 * Check both images and start intro animation only after they are ready.
+		 *
+		 * Event listeners are attached once and removed during frame teardown.
+		 *
+		 * @return {void}
+		 */
 		function checkIntroImages() {
 			const afterImage = frame.querySelector( '.ps-ba__img--after' );
 			const images = [ beforeImage, afterImage ].filter( Boolean );
@@ -212,6 +263,14 @@ import {
 			startIntroAnimation();
 		}
 
+		/**
+		 * Configure CSS keyframes, image readiness and viewport observation.
+		 *
+		 * Unsupported CSS, reduced-motion preference or unavailable observation
+		 * prevents the effect and leaves the slider at its configured position.
+		 *
+		 * @return {void}
+		 */
 		function configureIntroAnimation() {
 			if ( frame.dataset.introAnimation !== 'true' ) {
 				return;
@@ -288,6 +347,13 @@ import {
 			introObserver.observe( frame );
 		}
 
+		/**
+		 * Convert pointer coordinates into an orientation-specific slider value.
+		 *
+		 * @param {number} clientX Pointer viewport X coordinate.
+		 * @param {number} clientY Pointer viewport Y coordinate.
+		 * @return {void}
+		 */
 		function setFromClientPosition( clientX, clientY ) {
 			if ( ! rect || ! rect.width ) {
 				return;
@@ -305,6 +371,13 @@ import {
 		}
 
 		// Throttle DOM writes to one per animation frame while dragging.
+		/**
+		 * Throttle pointer-driven DOM updates to the next animation frame.
+		 *
+		 * @param {number} clientX Pointer viewport X coordinate.
+		 * @param {number} clientY Pointer viewport Y coordinate.
+		 * @return {void}
+		 */
 		function queueUpdate( clientX, clientY ) {
 			pendingPosition = { clientX, clientY };
 			if ( frameRequest ) {
@@ -322,6 +395,12 @@ import {
 			} );
 		}
 
+		/**
+		 * Begin a drag for a primary mouse, touch or pen pointer.
+		 *
+		 * @param {PointerEvent} event Pointer down event.
+		 * @return {void}
+		 */
 		function onPointerDown( event ) {
 			// Primary button / first touch only.
 			if ( event.isPrimary === false ) {
@@ -357,6 +436,12 @@ import {
 			}
 		}
 
+		/**
+		 * Queue a position update for the active pointer.
+		 *
+		 * @param {PointerEvent} event Pointer move event.
+		 * @return {void}
+		 */
 		function onPointerMove( event ) {
 			if ( event.pointerId !== pointerId ) {
 				return;
@@ -364,6 +449,13 @@ import {
 			queueUpdate( event.clientX, event.clientY );
 		}
 
+		/**
+		 * Finish or cancel the active pointer drag.
+		 *
+		 * @param {PointerEvent} event  Pointer end, cancel or capture-loss event.
+		 * @param {boolean}      commit Whether to apply the final pointer position.
+		 * @return {void}
+		 */
 		function endDrag( event, commit ) {
 			if ( event.pointerId !== pointerId ) {
 				return;
@@ -399,6 +491,14 @@ import {
 			frame.classList.remove( 'is-dragging' );
 		}
 
+		/**
+		 * Apply supported slider keyboard commands and prevent native scrolling.
+		 *
+		 * Shift accelerates movement from 1 to 10 percentage points.
+		 *
+		 * @param {KeyboardEvent} event Handle keydown event.
+		 * @return {void}
+		 */
 		function onKeyDown( event ) {
 			if ( event.altKey || event.ctrlKey || event.metaKey ) {
 				return;
@@ -462,15 +562,39 @@ import {
 		handle.setAttribute( 'aria-valuemin', '0' );
 		handle.setAttribute( 'aria-valuemax', '100' );
 
+		/**
+		 * Commit the active pointer position when a pointer is released.
+		 *
+		 * @param {PointerEvent} event Pointer up event.
+		 * @return {void}
+		 */
 		function onPointerUp( event ) {
 			endDrag( event, true );
 		}
+		/**
+		 * Cancel a drag without applying a final pointer position.
+		 *
+		 * @param {PointerEvent} event Pointer cancel event.
+		 * @return {void}
+		 */
 		function onPointerCancel( event ) {
 			endDrag( event, false );
 		}
+		/**
+		 * End a drag if pointer capture is lost unexpectedly.
+		 *
+		 * @param {PointerEvent} event Lost-pointer-capture event.
+		 * @return {void}
+		 */
 		function onLostPointerCapture( event ) {
 			endDrag( event, false );
 		}
+		/**
+		 * Restore the final position after the handle intro animation ends.
+		 *
+		 * @param {AnimationEvent} event CSS animation end event.
+		 * @return {void}
+		 */
 		function onAnimationEnd( event ) {
 			if (
 				event.target === handle &&
@@ -497,6 +621,11 @@ import {
 		configureIntroAnimation();
 
 		initializedFrames.set( frame, {
+			/**
+			 * Remove listeners and browser state added by slider initialization.
+			 *
+			 * @return {void}
+			 */
 			teardown() {
 				initializedFrames.delete( frame );
 				cancelPendingPointerUpdate(
@@ -571,10 +700,21 @@ import {
 		} );
 	}
 
+	/**
+	 * Initialize every slider in the current document.
+	 *
+	 * @return {void}
+	 */
 	function initAll() {
 		document.querySelectorAll( '[data-ps-ba]' ).forEach( init );
 	}
 
+	/**
+	 * Initialize sliders found in an inserted DOM subtree.
+	 *
+	 * @param {Node|null} root Inserted DOM node.
+	 * @return {void}
+	 */
 	function processSubtree( root ) {
 		if ( ! root || root.nodeType !== 1 ) {
 			return;
@@ -585,6 +725,13 @@ import {
 		root.querySelectorAll( '[data-ps-ba]' ).forEach( init );
 	}
 
+	/**
+	 * Collect initialized slider frames contained by a removed DOM subtree.
+	 *
+	 * @param {Node|null}        root   Removed DOM node.
+	 * @param {Set<HTMLElement>} frames Set receiving matching frame elements.
+	 * @return {void}
+	 */
 	function collectRemovedFrames( root, frames ) {
 		if ( ! root || root.nodeType !== 1 ) {
 			return;
@@ -606,6 +753,12 @@ import {
 	// Page builders and themes may insert sliders through AJAX or preview
 	// updates after the initial DOMContentLoaded event.
 	if ( window.MutationObserver ) {
+		/**
+		 * Observe dynamic DOM insertions/removals for page-builder updates.
+		 *
+		 * @param {MutationRecord[]} mutations DOM mutations to process.
+		 * @return {void}
+		 */
 		const observer = new window.MutationObserver( ( mutations ) => {
 			for ( const mutation of mutations ) {
 				mutation.addedNodes.forEach( ( node ) => {

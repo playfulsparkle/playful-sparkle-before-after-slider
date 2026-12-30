@@ -31,10 +31,23 @@ const requiredFiles = [
 	'LICENSE',
 ];
 
+/**
+ * Stop packaging and report a metadata or archive validation failure.
+ *
+ * @param {string} message Failure description.
+ * @throws {Error} Always throws to abort packaging.
+ * @return {never} This function does not return.
+ */
 function fail( message ) {
 	throw new Error( message );
 }
 
+/**
+ * Validate plugin metadata and the WordPress.org size constraint.
+ *
+ * @throws {Error} When plugin metadata or readme constraints are inconsistent.
+ * @return {void}
+ */
 function validateMetadata() {
 	const pluginHeader = fs.readFileSync(
 		path.join( root, `${ pluginSlug }.php` ),
@@ -83,6 +96,12 @@ function validateMetadata() {
 	}
 }
 
+/**
+ * Copy required plugin files and the build directory into the staging tree.
+ *
+ * @throws {Error} When a required installation file or directory is missing.
+ * @return {void}
+ */
 function copyPluginFiles() {
 	fs.rmSync( distDirectory, { recursive: true, force: true } );
 	fs.mkdirSync( pluginDirectory, { recursive: true } );
@@ -138,6 +157,13 @@ function copyPluginFiles() {
 	}
 }
 
+/**
+ * Recursively copy a package directory.
+ *
+ * @param {string} source      Source directory.
+ * @param {string} destination Destination directory.
+ * @return {void}
+ */
 function copyDirectory( source, destination ) {
 	fs.mkdirSync( destination, { recursive: true } );
 
@@ -153,6 +179,13 @@ function copyDirectory( source, destination ) {
 	}
 }
 
+/**
+ * Create the distributable ZIP and SHA-256 checksum.
+ *
+ * @return {{archiveSize: number, digest: string}}
+ *          Archive size and generated checksum.
+ * @throws {Error} When the archive or its required entries are invalid.
+ */
 function createZip() {
 	const zip = new AdmZip();
 	zip.addLocalFolder( pluginDirectory, pluginSlug );

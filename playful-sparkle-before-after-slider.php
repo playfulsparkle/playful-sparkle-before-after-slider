@@ -24,6 +24,13 @@ require_once __DIR__ . '/src/image-resolver.php';
  * Register the block from the compiled build directory.
  * block.json wires up the editor script, front-end view script, styles,
  * server-side render.php, and automatic editor-script translation support.
+ *
+ * Hooked to the {@see 'init'} action. If the build metadata or the
+ * WP_Block_Type registration is unavailable, registration is skipped.
+ *
+ * @since 1.0.0
+ *
+ * @return void
  */
 function playfulsparkle_before_after_register_block() {
 	if ( ! file_exists( __DIR__ . '/build/block.json' ) ) {
@@ -68,7 +75,13 @@ add_action( 'init', 'playfulsparkle_before_after_register_block', 10 );
  * Divi, WPBakery, Bricks, Beaver Builder, and other editors that accept
  * WordPress shortcodes.
  *
- * @param array<string, string> $attributes Shortcode attributes.
+ * Hooked to the `playful-sparkle-before-after-slider` shortcode.
+ * Input values are sanitized and converted into block attributes before
+ * WordPress renders the dynamic block through `render_block()`.
+ *
+ * @since 1.0.0
+ *
+ * @param array<string, mixed> $attributes Shortcode attributes.
  * @return string Rendered slider markup.
  */
 function playfulsparkle_before_after_slider_shortcode( $attributes ) {
@@ -81,6 +94,13 @@ function playfulsparkle_before_after_slider_shortcode( $attributes ) {
 		? playfulsparkle_before_after_slider_resolve_image( $attributes['after_image'] )
 		: 0;
 
+	/**
+	 * Parse shortcode boolean values while retaining a caller-supplied default.
+	 *
+	 * @param mixed $value   Raw shortcode value, or null when omitted.
+	 * @param bool  $default Value returned for omitted or non-string booleans.
+	 * @return bool Parsed boolean value.
+	 */
 	$boolean_attribute = static function ( $value, $default ) {
 		if ( null === $value ) {
 			return $default;

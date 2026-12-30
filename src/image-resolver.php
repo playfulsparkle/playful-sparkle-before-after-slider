@@ -10,8 +10,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Resolve a shortcode image input to a validated attachment ID.
  *
+ * Accepts a numeric attachment ID or an exact root-relative/absolute URL
+ * beneath the current site's uploads directory. Successful resolutions are
+ * cached in request memory, separately for each WordPress site and input.
+ *
  * @param mixed $input Attachment ID, root-relative uploads path, or uploads URL.
  * @return int Attachment ID, or zero when unresolved.
+ * @see playfulsparkle_before_after_slider_validate_attachment_id()
+ * @see playfulsparkle_before_after_slider_resolve_upload_reference()
  */
 function playfulsparkle_before_after_slider_resolve_image( $input ) {
 	if ( ! is_string( $input ) && ! is_int( $input ) ) {
@@ -47,8 +53,11 @@ function playfulsparkle_before_after_slider_resolve_image( $input ) {
 /**
  * Validate an image attachment on the current site.
  *
+ * Checks the attachment post type, status, MIME prefix and WordPress image
+ * attachment state. It does not create image metadata or perform a download.
+ *
  * @param int $id Attachment ID.
- * @return int Valid attachment ID, or zero.
+ * @return int Valid attachment ID, or zero when it is not an eligible image.
  */
 function playfulsparkle_before_after_slider_validate_attachment_id( $id ) {
 	$post = get_post( $id );
@@ -67,6 +76,10 @@ function playfulsparkle_before_after_slider_validate_attachment_id( $id ) {
 
 /**
  * Resolve a root-relative path or absolute URL under the configured uploads URL.
+ *
+ * Parses and normalizes the input, restricts it to the active uploads base,
+ * and performs an exact `_wp_attached_file` metadata query. A unique match is
+ * required; ambiguous paths and all malformed or external references return zero.
  *
  * @param string $input Root-relative path or absolute URL.
  * @return int Valid unique attachment ID, or zero.

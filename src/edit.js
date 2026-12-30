@@ -68,6 +68,23 @@ const ASPECT_RATIOS = [
 	},
 ];
 
+/**
+ * Shared image display controls for resolution, scale and focal position.
+ *
+ * @param {Object}                                  props                    Component properties.
+ * @param {string}                                  props.sizeSlug           Selected image size slug.
+ * @param {string}                                  props.aspectRatio        Configured frame aspect ratio.
+ * @param {string}                                  props.scale              Selected image fitting mode.
+ * @param {number}                                  props.focalLeft          Horizontal focal position percentage.
+ * @param {number}                                  props.focalTop           Vertical focal position percentage.
+ * @param {string}                                  props.imageUrl           Preview URL.
+ * @param {Array<{value: string, label: string}>}   props.sizeOptions        Available size choices.
+ * @param {(value: string) => void}                 props.onSizeChange       Resolution change handler.
+ * @param {(value: string) => void}                 props.onScaleChange      Scale change handler.
+ * @param {(point: {x: number, y: number}) => void} props.onFocalPointChange Focal point handler.
+ * @param {string}                                  props.controlKey         Unique key prefix for the controls.
+ * @return {Object} Inspector controls for one image.
+ */
 function ImageDisplaySettings( {
 	sizeSlug,
 	aspectRatio,
@@ -141,6 +158,12 @@ function ImageDisplaySettings( {
 	);
 }
 
+/**
+ * Convert a block aspect-ratio setting to the CSS presentation form.
+ *
+ * @param {string} aspectRatio Aspect-ratio value or `original`.
+ * @return {string|undefined} CSS ratio, or undefined for the original size.
+ */
 function getAspectRatioCss( aspectRatio ) {
 	if (
 		aspectRatio === 'original' ||
@@ -151,6 +174,20 @@ function getAspectRatioCss( aspectRatio ) {
 	return aspectRatio.replace( ':', ' / ' );
 }
 
+/**
+ * Render a media picker and preview for the before or after image.
+ *
+ * @param {Object}                                     props              Component properties.
+ * @param {string}                                     props.label        Accessible picker label.
+ * @param {string}                                     props.selectLabel  Text for selecting an empty image.
+ * @param {string}                                     props.replaceLabel Text for replacing an existing image.
+ * @param {string}                                     props.removeLabel  Text for removing an existing image.
+ * @param {number}                                     props.id           Selected attachment ID.
+ * @param {string}                                     props.url          Selected attachment preview URL.
+ * @param {(media: {id: number, url: string}) => void} props.onSelect     Selection handler.
+ * @param {() => void}                                 props.onRemove     Removal handler.
+ * @return {Object} Media picker markup.
+ */
 function ImagePicker( {
 	label,
 	selectLabel,
@@ -206,6 +243,17 @@ function ImagePicker( {
 	);
 }
 
+/**
+ * Render the Gutenberg editor interface for the Before/After Slider block.
+ *
+ * Uses block attributes for the preview and sidebar controls and updates them
+ * through the WordPress block editor data and attribute APIs.
+ *
+ * @param {Object}                       props               Block edit properties.
+ * @param {Object}                       props.attributes    Current block attribute values.
+ * @param {(attributes: Object) => void} props.setAttributes Attribute update callback.
+ * @return {Object} Block editor UI.
+ */
 export default function Edit( { attributes, setAttributes } ) {
 	const {
 		beforeId,
@@ -266,6 +314,12 @@ export default function Edit( { attributes, setAttributes } ) {
 	const effectiveAspectRatio = aspectRatio || 'original';
 
 	// RangeControl passes undefined when reset; fall back to the default.
+	/**
+	 * Create an attribute updater that restores a numeric default on reset.
+	 *
+	 * @param {string} key Block attribute key.
+	 * @return {(value: number|undefined) => void} RangeControl change handler.
+	 */
 	const setNumber = ( key ) => ( value ) =>
 		setAttributes( {
 			[ key ]: value === undefined ? DEFAULTS[ key ] : value,

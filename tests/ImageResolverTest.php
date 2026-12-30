@@ -2,6 +2,14 @@
 
 use PHPUnit\Framework\TestCase;
 
+/**
+ * PHPUnit coverage for shortcode attachment resolution.
+ *
+ * Uses isolated WordPress API stand-ins so the tests exercise cache, validation,
+ * uploads-path and cross-site behavior without a WordPress installation.
+ *
+ * @package playful-sparkle-before-after-slider
+ */
 final class ImageResolverTest extends TestCase {
 	/**
 	 * Exercise shortcode resolution with isolated WordPress API stand-ins.
@@ -32,24 +40,55 @@ final class ImageResolverTest extends TestCase {
 			),
 		);
 
+		/**
+		 * Return the current stand-in WordPress site ID.
+		 *
+		 * @return int Current test blog ID.
+		 */
 		function get_current_blog_id() {
 			return $GLOBALS['psba_test']['blog'];
 		}
+		/**
+		 * Return the configured uploads directory for the stand-in site.
+		 *
+		 * @return array{baseurl: string, error: false} Uploads configuration.
+		 */
 		function wp_get_upload_dir() {
 			return array( 'baseurl' => 1 === get_current_blog_id() ? 'https://example.test/wp-content/uploads' : 'https://cdn.example.test/custom/media', 'error' => false );
 		}
+		/** @return never */
 		function wp_upload_dir() {
 			throw new RuntimeException( 'Directory creation must not be requested by the resolver.' );
 		}
+		/**
+		 * Reject attempts to download image URLs.
+		 *
+		 * @param string $url Requested URL.
+		 * @return never
+		 * @throws RuntimeException Always.
+		 */
 		function wp_remote_get( $url ) {
 			throw new RuntimeException( 'Image URLs must not be fetched.' );
 		}
+		/**
+		 * Parse a URL using PHP's standard parser.
+		 *
+		 * @param string $url URL to parse.
+		 * @return array<string, mixed>|false Parsed URL or false.
+		 */
 		function wp_parse_url( $url ) {
 			return parse_url( $url );
 		}
+		/** @return string[] Registered stand-in post statuses. */
 		function get_post_stati() {
 			return array( 'inherit', 'trash' );
 		}
+		/**
+		 * Return attachment fixtures matching an exact metadata path.
+		 *
+		 * @param array<string, mixed> $args Resolver query arguments.
+		 * @return int[] Matching attachment IDs.
+		 */
 		function get_posts( $args ) {
 			$GLOBALS['psba_test']['queries']++;
 			$GLOBALS['psba_test']['last_query'] = $args;
@@ -62,25 +101,63 @@ final class ImageResolverTest extends TestCase {
 			}
 			return array_slice( $matches, 0, $args['posts_per_page'] );
 		}
+		/**
+		 * Return a stand-in attachment post object.
+		 *
+		 * @param int $id Attachment ID.
+		 * @return object|null Stand-in post or null.
+		 */
 		function get_post( $id ) {
 			$GLOBALS['psba_test']['validations']++;
 			$post = $GLOBALS['psba_test']['posts'][ get_current_blog_id() ][ $id ] ?? null;
 			return $post ? (object) array( 'ID' => $id, 'post_type' => 'attachment', 'post_status' => $post['status'], 'post_mime_type' => $post['mime'] ) : null;
 		}
+		/**
+		 * Report whether a stand-in post has an image MIME type.
+		 *
+		 * @param object $post Stand-in attachment post.
+		 * @return bool Whether its MIME type starts with `image/`.
+		 */
 		function wp_attachment_is_image( $post ) {
 			return 0 === strpos( $post->post_mime_type, 'image/' );
 		}
+		/** @param mixed ...$args Ignored stand-in hook arguments. @return void */
 		function add_action( ...$args ) {}
+		/** @param mixed ...$args Ignored stand-in hook arguments. @return void */
 		function add_shortcode( ...$args ) {}
+		/**
+		 * Pass a stand-in text field through without filtering.
+		 *
+		 * @param mixed $value Raw value.
+		 * @return mixed Unchanged value.
+		 */
 		function sanitize_text_field( $value ) {
 			return $value;
 		}
+		/**
+		 * Pass a stand-in key through without filtering.
+		 *
+		 * @param mixed $value Raw value.
+		 * @return mixed Unchanged value.
+		 */
 		function sanitize_key( $value ) {
 			return $value;
 		}
+		/**
+		 * Pass a stand-in color through without filtering.
+		 *
+		 * @param mixed $value Raw value.
+		 * @return mixed Unchanged value.
+		 */
 		function sanitize_hex_color( $value ) {
 			return $value;
 		}
+		/**
+		 * Capture a block render request for assertions.
+		 *
+		 * @param array<string, mixed> $block Block render data.
+		 * @return string Stand-in rendered output.
+		 */
 		function render_block( $block ) {
 			$GLOBALS['psba_test']['block'] = $block;
 			return 'rendered';
