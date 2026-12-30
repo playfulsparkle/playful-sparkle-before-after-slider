@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Playful Sparkle Before/After Slider
  * Description:       An accessible before/after image comparison block with mouse, touch, pen and keyboard controls.
- * Version:           1.0.4
+ * Version:           1.0.5
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Playful Sparkle
@@ -19,37 +19,6 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/src/image-resolver.php';
-
-/**
- * Load bundled PHP translations as a fallback on WordPress 6.6 and 6.7.
- *
- * WordPress.org language packs take precedence. WordPress 6.8 and later use
- * the Text Domain and Domain Path headers for just-in-time loading, so this
- * fallback is only needed on older supported versions when a standalone
- * package includes a local MO file and no site language pack is installed.
- *
- * @return void
- */
-function playfulsparkle_before_after_load_local_textdomain() {
-	if ( version_compare( get_bloginfo( 'version' ), '6.8', '>=' ) || is_textdomain_loaded( 'playful-sparkle-before-after-slider' ) ) {
-		return;
-	}
-
-	$playfulsparkle_before_after_locale = preg_replace( '/[^A-Za-z0-9_-]/', '', determine_locale() );
-	$playfulsparkle_before_after_filename = 'playful-sparkle-before-after-slider-' . $playfulsparkle_before_after_locale . '.mo';
-	$playfulsparkle_before_after_wp_language_file = trailingslashit( WP_LANG_DIR ) . 'plugins/' . $playfulsparkle_before_after_filename;
-
-	if ( is_readable( $playfulsparkle_before_after_wp_language_file ) ) {
-		return;
-	}
-
-	$playfulsparkle_before_after_local_language_file = plugin_dir_path( __FILE__ ) . 'languages/' . $playfulsparkle_before_after_filename;
-
-	if ( is_readable( $playfulsparkle_before_after_local_language_file ) ) {
-		load_textdomain( 'playful-sparkle-before-after-slider', $playfulsparkle_before_after_local_language_file );
-	}
-}
-add_action( 'init', 'playfulsparkle_before_after_load_local_textdomain', 0 );
 
 /**
  * Register the block from the compiled build directory.

@@ -4,7 +4,7 @@ Tags: before after, comparison, gutenberg, image, slider
 Requires at least: 6.6
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -148,24 +148,8 @@ For support or to report a reproducible issue, contact Playful Sparkle at hello@
 
 == Changelog ==
 
-= 1.0.4 =
-* Improved slider teardown by removing pointer, keyboard, image, viewport, and animation listeners and observers when a slider is removed or reinitialized.
-
-= 1.0.3 =
-* Added an opt-in, one-time introductory animation that runs after viewport entry and waits for both comparison images to load.
-* Smoothed and slowed the introductory animation, keeping the divider and image reveal synchronized.
-* Added the intro_animation shortcode option.
-* Repaired dynamic slider initialization and removed-slider cleanup to prevent duplicate listeners and observers.
-
-= 1.0.2 =
-* Restricted shortcode image inputs to attachment IDs and paths or URLs under the configured uploads URL.
-
-= 1.0.1 =
-* Code cleanup
-* Fix WordPress naming conventions.
-
-= 1.0.0 =
-* Initial release.
+= 1.0.5 =
+* Removed obsolete WordPress and JavaScript compatibility fallbacks.
 
 == License ==
 

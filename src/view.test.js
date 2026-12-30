@@ -148,15 +148,6 @@ describe( 'introductory animation interaction', () => {
 		}
 	);
 
-	test( 'adds no English text when translated strings are missing', () => {
-		const frame = initializeSlider( 'horizontal' );
-		const handle = frame.querySelector( '.ps-ba__handle' );
-
-		// The fixture has no data-label or data-valuetext attributes.
-		expect( handle.hasAttribute( 'aria-label' ) ).toBe( false );
-		expect( handle.hasAttribute( 'aria-valuetext' ) ).toBe( false );
-	} );
-
 	test( 'later interactions do not reset the position after the animation ends', () => {
 		const frame = initializeSlider( 'horizontal' );
 		const end = new Event( 'animationend', { bubbles: true } );

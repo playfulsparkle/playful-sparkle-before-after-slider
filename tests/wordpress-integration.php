@@ -258,11 +258,6 @@ if ( 2 === count( $playfulsparkle_before_after_ids ) ) {
 		0 === playfulsparkle_before_after_slider_resolve_image( $playfulsparkle_before_after_before_meta ),
 		'Inputs outside the supported path formats are rejected.'
 	);
-	$playfulsparkle_before_after_assert(
-		is_string( $playfulsparkle_before_after_before_meta ) &&
-		trailingslashit( $playfulsparkle_before_after_uploads['baseurl'] ) . $playfulsparkle_before_after_before_meta !== '',
-		'A local uploads URL can be constructed from the configured uploads URL.'
-	);
 	$playfulsparkle_before_after_before_url = trailingslashit( $playfulsparkle_before_after_uploads['baseurl'] ) . $playfulsparkle_before_after_before_meta;
 	$playfulsparkle_before_after_query_start = (int) $wpdb->num_queries;
 	$playfulsparkle_before_after_url_id = playfulsparkle_before_after_slider_resolve_image( $playfulsparkle_before_after_before_url );

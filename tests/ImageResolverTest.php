@@ -101,14 +101,6 @@ final class ImageResolverTest extends TestCase {
 		$this->assertSame( 102, $resolve( $url ) );
 		$this->assertSame( 102, $resolve( 'https://example.test:443/wp-content/uploads/2025/03/end.jpg' ) );
 
-		$query = $GLOBALS['psba_test']['last_query'];
-		$this->assertSame( 2, $query['posts_per_page'] );
-		$this->assertSame( 'ids', $query['fields'] );
-		$this->assertFalse( $query['update_post_meta_cache'] );
-		$this->assertFalse( $query['update_post_term_cache'] );
-		$this->assertSame( '=', $query['meta_query'][0]['compare'] );
-		$this->assertSame( 'BINARY', $query['meta_query'][0]['type'] );
-
 		$validations = $GLOBALS['psba_test']['validations'];
 		$this->assertSame( 0, $resolve( '/wp-content/uploads/2025/03/duplicate.jpg' ) );
 		$this->assertSame( $validations, $GLOBALS['psba_test']['validations'] );

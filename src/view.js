@@ -43,31 +43,11 @@ import {
 		)
 			? frame.dataset.orientation
 			: 'horizontal';
-		const beforeImage = frame.querySelector( '.ps-ba__img--before' );
-		let divider = frame.querySelector( '.ps-ba__line line' );
+		const divider = frame.querySelector( '.ps-ba__line line' );
 		if ( ! divider ) {
-			const dividerContainer = frame.querySelector( '.ps-ba__line' );
-			if ( dividerContainer ) {
-				const svg = document.createElementNS(
-					'http://www.w3.org/2000/svg',
-					'svg'
-				);
-				svg.setAttribute( 'class', 'ps-ba__line' );
-				svg.setAttribute( 'viewBox', '0 0 100 100' );
-				svg.setAttribute( 'preserveAspectRatio', 'none' );
-				svg.setAttribute( 'aria-hidden', 'true' );
-				const line = document.createElementNS(
-					'http://www.w3.org/2000/svg',
-					'line'
-				);
-				svg.appendChild( line );
-				dividerContainer.parentNode.replaceChild(
-					svg,
-					dividerContainer
-				);
-				divider = line;
-			}
+			return;
 		}
+		const beforeImage = frame.querySelector( '.ps-ba__img--before' );
 
 		let value = clamp( parseFloat( frame.dataset.position ) );
 		if ( Number.isNaN( value ) ) {
@@ -134,14 +114,7 @@ import {
 			if ( ! introMotionQuery || ! introMotionChange ) {
 				return;
 			}
-			if ( introMotionQuery.removeEventListener ) {
-				introMotionQuery.removeEventListener(
-					'change',
-					introMotionChange
-				);
-			} else if ( introMotionQuery.removeListener ) {
-				introMotionQuery.removeListener( introMotionChange );
-			}
+			introMotionQuery.removeEventListener( 'change', introMotionChange );
 		}
 
 		function cancelIntroAnimation() {
@@ -281,14 +254,7 @@ import {
 					cancelIntroAnimation();
 				}
 			};
-			if ( introMotionQuery.addEventListener ) {
-				introMotionQuery.addEventListener(
-					'change',
-					introMotionChange
-				);
-			} else if ( introMotionQuery.addListener ) {
-				introMotionQuery.addListener( introMotionChange );
-			}
+			introMotionQuery.addEventListener( 'change', introMotionChange );
 
 			checkIntroImages();
 			if ( introMotionQuery.matches ) {
