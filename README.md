@@ -2,6 +2,8 @@
 
 Create accessible before-and-after image comparisons in a responsive Gutenberg block with horizontal, vertical, or diagonal layouts.
 
+https://github.com/user-attachments/assets/34cfc1de-d724-4b8b-b6f7-b67c9be6f31a
+
 **Requirements:** WordPress 6.6 or later · PHP 7.4 or later
 **Version:** 1.0.5
 **License:** GPL-2.0-or-later
