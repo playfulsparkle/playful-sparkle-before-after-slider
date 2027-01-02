@@ -94,32 +94,14 @@ function playfulsparkle_before_after_slider_shortcode( $attributes ) {
 		? playfulsparkle_before_after_slider_resolve_image( $attributes['after_image'] )
 		: 0;
 
-	/**
-	 * Parse shortcode boolean values while retaining a caller-supplied default.
-	 *
-	 * @param mixed $value   Raw shortcode value, or null when omitted.
-	 * @param bool  $default Value returned for omitted or non-string booleans.
-	 * @return bool Parsed boolean value.
-	 */
-	$boolean_attribute = static function ( $value, $default ) {
-		if ( null === $value ) {
-			return $default;
-		}
-		if ( is_bool( $value ) ) {
-			return $value;
-		}
-
-		return in_array( strtolower( trim( (string) $value ) ), array( '1', 'true', 'yes', 'on' ), true );
-	};
-
 	$block_attributes = array(
 		'beforeId'     => $before_id,
 		'afterId'      => $after_id,
 		'alt'          => sanitize_text_field( $attributes['alt'] ?? '' ),
 		'caption'      => sanitize_text_field( $attributes['caption'] ?? '' ),
 		'sizeSlug'     => sanitize_key( $attributes['size_slug'] ?? 'large' ),
-		'lazyLoad'     => $boolean_attribute( $attributes['lazy_load'] ?? null, true ),
-		'introAnimation' => $boolean_attribute( $attributes['intro_animation'] ?? null, false ),
+		'lazyLoad'     => playfulsparkle_before_after_slider_parse_boolean( $attributes['lazy_load'] ?? null, true ),
+		'introAnimation' => playfulsparkle_before_after_slider_parse_boolean( $attributes['intro_animation'] ?? null, false ),
 		'orientation'  => sanitize_key( $attributes['orientation'] ?? 'horizontal' ),
 		'position'     => is_numeric( $attributes['position'] ?? null ) ? (float) $attributes['position'] : 50,
 		'borderRadius' => is_numeric( $attributes['border_radius'] ?? null ) ? (float) $attributes['border_radius'] : 0,
@@ -136,7 +118,7 @@ function playfulsparkle_before_after_slider_shortcode( $attributes ) {
 		'beforeFocalTop'       => is_numeric( $attributes['before_focal_top'] ?? null ) ? (float) $attributes['before_focal_top'] : 50,
 		'afterFocalLeft'       => is_numeric( $attributes['after_focal_left'] ?? null ) ? (float) $attributes['after_focal_left'] : 50,
 		'afterFocalTop'        => is_numeric( $attributes['after_focal_top'] ?? null ) ? (float) $attributes['after_focal_top'] : 50,
-		'labelsEnabled'       => $boolean_attribute( $attributes['labels_enabled'] ?? null, false ),
+		'labelsEnabled'       => playfulsparkle_before_after_slider_parse_boolean( $attributes['labels_enabled'] ?? null, false ),
 		'beforeLabel'         => sanitize_text_field( $attributes['before_label'] ?? '' ),
 		'afterLabel'          => sanitize_text_field( $attributes['after_label'] ?? '' ),
 		'beforeLabelPosition' => sanitize_key( $attributes['before_label_position'] ?? 'top' ),

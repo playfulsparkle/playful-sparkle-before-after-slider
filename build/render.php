@@ -18,12 +18,8 @@ require_once __DIR__ . '/validate.php';
 
 $playfulsparkle_before_after_before_id_raw = $attributes['beforeId'] ?? 0;
 $playfulsparkle_before_after_after_id_raw  = $attributes['afterId'] ?? 0;
-$playfulsparkle_before_after_before_id     = is_scalar( $playfulsparkle_before_after_before_id_raw ) && is_numeric( $playfulsparkle_before_after_before_id_raw ) && (float) $playfulsparkle_before_after_before_id_raw > 0
-	? absint( $playfulsparkle_before_after_before_id_raw )
-	: 0;
-$playfulsparkle_before_after_after_id      = is_scalar( $playfulsparkle_before_after_after_id_raw ) && is_numeric( $playfulsparkle_before_after_after_id_raw ) && (float) $playfulsparkle_before_after_after_id_raw > 0
-	? absint( $playfulsparkle_before_after_after_id_raw )
-	: 0;
+$playfulsparkle_before_after_before_id = playfulsparkle_before_after_slider_positive_id( $playfulsparkle_before_after_before_id_raw );
+$playfulsparkle_before_after_after_id = playfulsparkle_before_after_slider_positive_id( $playfulsparkle_before_after_after_id_raw );
 
 // Nothing to compare: render nothing on the front end.
 if ( ! $playfulsparkle_before_after_before_id || ! $playfulsparkle_before_after_after_id || ! wp_attachment_is_image( $playfulsparkle_before_after_before_id ) || ! wp_attachment_is_image( $playfulsparkle_before_after_after_id ) ) {
@@ -31,13 +27,18 @@ if ( ! $playfulsparkle_before_after_before_id || ! $playfulsparkle_before_after_
 }
 
 // Image size: only accept registered sizes, otherwise fall back to "large".
-$playfulsparkle_before_after_size_slug  = isset( $attributes['sizeSlug'] ) && is_string( $attributes['sizeSlug'] ) ? sanitize_key( $attributes['sizeSlug'] ) : 'large';
 $playfulsparkle_before_after_valid_size = array_merge( get_intermediate_image_sizes(), array( 'full' ) );
-if ( ! in_array( $playfulsparkle_before_after_size_slug, $playfulsparkle_before_after_valid_size, true ) ) {
-	$playfulsparkle_before_after_size_slug = 'large';
-}
-$playfulsparkle_before_after_before_size_slug = isset( $attributes['beforeSizeSlug'] ) && is_string( $attributes['beforeSizeSlug'] ) ? sanitize_key( $attributes['beforeSizeSlug'] ) : '';
-$playfulsparkle_before_after_after_size_slug = isset( $attributes['afterSizeSlug'] ) && is_string( $attributes['afterSizeSlug'] ) ? sanitize_key( $attributes['afterSizeSlug'] ) : '';
+$playfulsparkle_before_after_size_slug = playfulsparkle_before_after_slider_sanitize_choice(
+	$attributes['sizeSlug'] ?? null,
+	$playfulsparkle_before_after_valid_size,
+	'large'
+);
+$playfulsparkle_before_after_before_size_slug = is_string( $attributes['beforeSizeSlug'] ?? null )
+	? sanitize_key( $attributes['beforeSizeSlug'] )
+	: '';
+$playfulsparkle_before_after_after_size_slug = is_string( $attributes['afterSizeSlug'] ?? null )
+	? sanitize_key( $attributes['afterSizeSlug'] )
+	: '';
 if ( '' === $playfulsparkle_before_after_before_size_slug ) {
 	$playfulsparkle_before_after_before_size_slug = $playfulsparkle_before_after_size_slug;
 }
@@ -53,10 +54,11 @@ if ( ! in_array( $playfulsparkle_before_after_after_size_slug, $playfulsparkle_b
 
 // Numeric settings, clamped to the same ranges as the editor controls.
 $playfulsparkle_before_after_position      = playfulsparkle_before_after_slider_clamp_number( $attributes['position'] ?? null, 0, 100, 50 );
-$playfulsparkle_before_after_orientation   = isset( $attributes['orientation'] ) && is_string( $attributes['orientation'] ) ? sanitize_key( $attributes['orientation'] ) : 'horizontal';
-if ( ! in_array( $playfulsparkle_before_after_orientation, array( 'horizontal', 'vertical', 'diagonal' ), true ) ) {
-	$playfulsparkle_before_after_orientation = 'horizontal';
-}
+$playfulsparkle_before_after_orientation = playfulsparkle_before_after_slider_sanitize_choice(
+	$attributes['orientation'] ?? null,
+	array( 'horizontal', 'vertical', 'diagonal' ),
+	'horizontal'
+);
 $playfulsparkle_before_after_border_radius = playfulsparkle_before_after_slider_clamp_number( $attributes['borderRadius'] ?? null, 0, 100, 0 );
 $playfulsparkle_before_after_thumb_size    = playfulsparkle_before_after_slider_clamp_number( $attributes['thumbSize'] ?? null, 24, 96, 44 );
 $playfulsparkle_before_after_divider_width = playfulsparkle_before_after_slider_clamp_number( $attributes['dividerWidth'] ?? null, 1, 12, 3 );
@@ -74,14 +76,16 @@ $playfulsparkle_before_after_before_label_raw = $attributes['beforeLabel'] ?? ''
 $playfulsparkle_before_after_after_label_raw  = $attributes['afterLabel'] ?? '';
 $playfulsparkle_before_after_before_label = is_string( $playfulsparkle_before_after_before_label_raw ) ? trim( wp_strip_all_tags( $playfulsparkle_before_after_before_label_raw ) ) : '';
 $playfulsparkle_before_after_after_label  = is_string( $playfulsparkle_before_after_after_label_raw ) ? trim( wp_strip_all_tags( $playfulsparkle_before_after_after_label_raw ) ) : '';
-$playfulsparkle_before_after_before_label_position = isset( $attributes['beforeLabelPosition'] ) && is_string( $attributes['beforeLabelPosition'] ) ? sanitize_key( $attributes['beforeLabelPosition'] ) : 'top';
-$playfulsparkle_before_after_after_label_position  = isset( $attributes['afterLabelPosition'] ) && is_string( $attributes['afterLabelPosition'] ) ? sanitize_key( $attributes['afterLabelPosition'] ) : 'top';
-if ( ! in_array( $playfulsparkle_before_after_before_label_position, array( 'top', 'center', 'bottom' ), true ) ) {
-	$playfulsparkle_before_after_before_label_position = 'top';
-}
-if ( ! in_array( $playfulsparkle_before_after_after_label_position, array( 'top', 'center', 'bottom' ), true ) ) {
-	$playfulsparkle_before_after_after_label_position = 'top';
-}
+$playfulsparkle_before_after_before_label_position = playfulsparkle_before_after_slider_sanitize_choice(
+	$attributes['beforeLabelPosition'] ?? null,
+	array( 'top', 'center', 'bottom' ),
+	'top'
+);
+$playfulsparkle_before_after_after_label_position = playfulsparkle_before_after_slider_sanitize_choice(
+	$attributes['afterLabelPosition'] ?? null,
+	array( 'top', 'center', 'bottom' ),
+	'top'
+);
 $playfulsparkle_before_after_label_text_raw = $attributes['labelTextColor'] ?? '';
 $playfulsparkle_before_after_label_background_raw = $attributes['labelBackgroundColor'] ?? '';
 $playfulsparkle_before_after_label_text = is_string( $playfulsparkle_before_after_label_text_raw ) ? sanitize_hex_color( $playfulsparkle_before_after_label_text_raw ) : false;
@@ -101,14 +105,8 @@ if ( 'vertical' === $playfulsparkle_before_after_orientation ) {
 }
 
 $playfulsparkle_before_after_line_coordinates = array_map(
-	/**
-	 * Format a geometry coordinate without insignificant trailing zeroes.
-	 *
-	 * @param int|float $coordinate Coordinate to normalize.
-	 * @return string Compact decimal coordinate.
-	 */
 	static function ( $coordinate ) {
-		return rtrim( rtrim( number_format( (float) $coordinate, 4, '.', '' ), '0' ), '.' );
+		return playfulsparkle_before_after_slider_format_number( $coordinate, 4 );
 	},
 	$playfulsparkle_before_after_line_coordinates
 );
@@ -139,35 +137,9 @@ $playfulsparkle_before_after_image_attrs = array(
 	'draggable' => 'false',
 );
 
-/**
- * Convert a supported aspect-ratio attribute into a CSS aspect-ratio value.
- *
- * @param mixed $value Raw aspect-ratio setting.
- * @return string CSS value using slash-separated dimensions, or an empty string.
- */
-$playfulsparkle_before_after_aspect_css = static function ( $value ) {
-	$allowed = array( '1:1', '4:3', '3:4', '2:3', '16:9', '9:16' );
-	return in_array(
-		is_string( $value ) ? sanitize_key( str_replace( ':', '-', $value ) ) : '',
-		array_map(
-			/**
-			 * Normalize an aspect-ratio key for the allow-list comparison.
-			 *
-			 * @param string $ratio Aspect-ratio notation.
-			 * @return string Sanitized comparison key.
-			 */
-			static function ( $ratio ) {
-				return str_replace( ':', '-', $ratio );
-			},
-			$allowed
-		),
-		true
-	) ? str_replace( '-', ' / ', sanitize_key( str_replace( ':', '-', $value ) ) ) : '';
-};
-
 // One ratio for both images.
 $playfulsparkle_before_after_aspect_raw = $attributes['aspectRatio'] ?? '';
-$playfulsparkle_before_after_aspect = $playfulsparkle_before_after_aspect_css( $playfulsparkle_before_after_aspect_raw );
+$playfulsparkle_before_after_aspect = playfulsparkle_before_after_slider_aspect_ratio_css( $playfulsparkle_before_after_aspect_raw );
 $playfulsparkle_before_after_before_scale = isset( $attributes['beforeScale'] ) && 'contain' === sanitize_key( $attributes['beforeScale'] ) ? 'contain' : 'cover';
 $playfulsparkle_before_after_after_scale = isset( $attributes['afterScale'] ) && 'contain' === sanitize_key( $attributes['afterScale'] ) ? 'contain' : 'cover';
 $playfulsparkle_before_after_before_focal_left = playfulsparkle_before_after_slider_clamp_number( $attributes['beforeFocalLeft'] ?? 50, 0, 100, 50 );
@@ -188,7 +160,7 @@ $playfulsparkle_before_after_after_img = wp_get_attachment_image(
 			'style' => trim(
 				( $playfulsparkle_before_after_aspect ? 'aspect-ratio:' . esc_attr( $playfulsparkle_before_after_aspect ) . ';' : '' ) .
 				'object-fit:' . esc_attr( $playfulsparkle_before_after_after_scale ) . ';object-position:' .
-					esc_attr( rtrim( rtrim( number_format( $playfulsparkle_before_after_after_focal_left, 2, '.', '' ), '0' ), '.' ) . '% ' . rtrim( rtrim( number_format( $playfulsparkle_before_after_after_focal_top, 2, '.', '' ), '0' ), '.' ) . '%' ) . ';'
+					esc_attr( playfulsparkle_before_after_slider_format_number( $playfulsparkle_before_after_after_focal_left ) . '% ' . playfulsparkle_before_after_slider_format_number( $playfulsparkle_before_after_after_focal_top ) . '%' ) . ';'
 			),
 		)
 	)
@@ -206,7 +178,7 @@ $playfulsparkle_before_after_before_img = wp_get_attachment_image(
 			'alt'   => '',
 			'style' => trim(
 				'object-fit:' . esc_attr( $playfulsparkle_before_after_before_scale ) . ';object-position:' .
-					esc_attr( rtrim( rtrim( number_format( $playfulsparkle_before_after_before_focal_left, 2, '.', '' ), '0' ), '.' ) . '% ' . rtrim( rtrim( number_format( $playfulsparkle_before_after_before_focal_top, 2, '.', '' ), '0' ), '.' ) . '%' ) . ';' .
+					esc_attr( playfulsparkle_before_after_slider_format_number( $playfulsparkle_before_after_before_focal_left ) . '% ' . playfulsparkle_before_after_slider_format_number( $playfulsparkle_before_after_before_focal_top ) . '%' ) . ';' .
 				$playfulsparkle_before_after_diagonal_clip
 			),
 		)
@@ -219,7 +191,7 @@ if ( ! $playfulsparkle_before_after_after_img || ! $playfulsparkle_before_after_
 
 $playfulsparkle_before_after_frame_style = sprintf(
 	'--ps-ba-pos:%1$s%%;--ps-ba-radius:%2$dpx;--ps-ba-thumb:%3$dpx;--ps-ba-line:%4$dpx;--ps-ba-color:%5$s;--ps-ba-icon:%6$s;--ps-ba-label-color:%7$s;--ps-ba-label-background:%8$s;',
-	rtrim( rtrim( number_format( $playfulsparkle_before_after_position, 2, '.', '' ), '0' ), '.' ),
+	playfulsparkle_before_after_slider_format_number( $playfulsparkle_before_after_position ),
 	$playfulsparkle_before_after_border_radius,
 	$playfulsparkle_before_after_thumb_size,
 	$playfulsparkle_before_after_divider_width,

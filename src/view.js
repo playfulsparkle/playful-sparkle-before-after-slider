@@ -3,7 +3,7 @@
  * Vanilla JS, no dependencies. Pointer Events cover mouse, touch and pen.
  * Keyboard support follows the ARIA "slider" pattern.
  */
-import { getDiagonalGeometry } from './geometry';
+import { getSliderGeometry, getPointerSliderValue } from './geometry';
 import { cancelPendingPointerUpdate } from './pointer-lifecycle';
 import {
 	getIntroPositions,
@@ -81,26 +81,16 @@ import {
 		 */
 		function render() {
 			frame.style.setProperty( '--ps-ba-pos', value + '%' );
+			const geometry = getSliderGeometry( value, orientation );
 			if ( orientation === 'diagonal' ) {
-				const geometry = getDiagonalGeometry( value );
 				beforeImage.style.clipPath = geometry.clipPath;
-				Object.keys( geometry.line ).forEach( ( coordinate ) => {
-					divider.setAttribute(
-						coordinate,
-						String( geometry.line[ coordinate ] )
-					);
-				} );
-			} else if ( orientation === 'vertical' ) {
-				divider.setAttribute( 'x1', '0' );
-				divider.setAttribute( 'y1', String( value ) );
-				divider.setAttribute( 'x2', '100' );
-				divider.setAttribute( 'y2', String( value ) );
-			} else {
-				divider.setAttribute( 'x1', String( value ) );
-				divider.setAttribute( 'y1', '0' );
-				divider.setAttribute( 'x2', String( value ) );
-				divider.setAttribute( 'y2', '100' );
 			}
+			Object.keys( geometry.line ).forEach( ( coordinate ) => {
+				divider.setAttribute(
+					coordinate,
+					String( geometry.line[ coordinate ] )
+				);
+			} );
 			const now = Math.round( value );
 			handle.setAttribute( 'aria-valuenow', String( now ) );
 			if ( template ) {
@@ -355,19 +345,16 @@ import {
 		 * @return {void}
 		 */
 		function setFromClientPosition( clientX, clientY ) {
-			if ( ! rect || ! rect.width ) {
+			const nextValue = getPointerSliderValue(
+				clientX,
+				clientY,
+				rect,
+				orientation
+			);
+			if ( nextValue === null ) {
 				return;
 			}
-			const x = ( clientX - rect.left ) / rect.width;
-			const y = rect.height ? ( clientY - rect.top ) / rect.height : 0;
-
-			if ( orientation === 'vertical' ) {
-				setValue( y * 100 );
-			} else if ( orientation === 'diagonal' ) {
-				setValue( ( ( x + y ) / 2 ) * 100 );
-			} else {
-				setValue( x * 100 );
-			}
+			setValue( nextValue );
 		}
 
 		// Throttle DOM writes to one per animation frame while dragging.

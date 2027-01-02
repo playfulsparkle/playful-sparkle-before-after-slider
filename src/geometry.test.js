@@ -1,4 +1,8 @@
-import { getDiagonalGeometry } from './geometry';
+import {
+	getDiagonalGeometry,
+	getSliderGeometry,
+	getPointerSliderValue,
+} from './geometry';
 
 describe( 'getDiagonalGeometry', () => {
 	test.each( [
@@ -61,6 +65,64 @@ describe( 'getDiagonalGeometry', () => {
 		expect( getDiagonalGeometry( position ) ).toEqual( {
 			clipPath: 'polygon(0% 0%, 100% 0%, 0% 100%)',
 			line: { x1: 100, y1: 0, x2: 0, y2: 100 },
+		} );
+	} );
+
+	describe( 'getSliderGeometry', () => {
+		test( 'returns horizontal geometry', () => {
+			expect( getSliderGeometry( 35, 'horizontal' ) ).toEqual( {
+				clipPath: '',
+				line: { x1: 35, y1: 0, x2: 35, y2: 100 },
+			} );
+		} );
+
+		describe( 'getPointerSliderValue', () => {
+			const rect = { left: 100, top: 50, width: 200, height: 100 };
+
+			test( 'converts horizontal pointer coordinates', () => {
+				expect(
+					getPointerSliderValue( 150, 100, rect, 'horizontal' )
+				).toBe( 25 );
+			} );
+
+			test( 'converts vertical pointer coordinates', () => {
+				expect(
+					getPointerSliderValue( 150, 100, rect, 'vertical' )
+				).toBe( 50 );
+			} );
+
+			test( 'converts diagonal pointer coordinates', () => {
+				expect(
+					getPointerSliderValue( 200, 100, rect, 'diagonal' )
+				).toBe( 50 );
+			} );
+
+			test( 'returns null for an unavailable frame width', () => {
+				expect(
+					getPointerSliderValue( 150, 100, null, 'horizontal' )
+				).toBeNull();
+			} );
+		} );
+
+		test( 'returns vertical geometry', () => {
+			expect( getSliderGeometry( '65', 'vertical' ) ).toEqual( {
+				clipPath: '',
+				line: { x1: 0, y1: 65, x2: 100, y2: 65 },
+			} );
+		} );
+
+		test( 'returns diagonal geometry', () => {
+			expect( getSliderGeometry( 25, 'diagonal' ) ).toEqual( {
+				clipPath: 'polygon(0% 0%, 50% 0%, 0% 50%)',
+				line: { x1: 50, y1: 0, x2: 0, y2: 50 },
+			} );
+		} );
+
+		test( 'uses the same 50-percent fallback for invalid values', () => {
+			expect( getSliderGeometry( 'invalid', 'horizontal' ) ).toEqual( {
+				clipPath: '',
+				line: { x1: 50, y1: 0, x2: 50, y2: 100 },
+			} );
 		} );
 	} );
 

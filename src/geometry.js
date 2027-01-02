@@ -64,3 +64,66 @@ export function getDiagonalGeometry( position ) {
 		line,
 	};
 }
+
+/**
+ * Calculate the divider line and optional image clip for a slider orientation.
+ *
+ * @param {number|string|null|undefined}       position    Percentage position.
+ * @param {'horizontal'|'vertical'|'diagonal'} orientation Slider orientation.
+ * @return {{clipPath: string, line: {x1: number, y1: number, x2: number, y2: number}}}
+ * Orientation-specific geometry.
+ */
+export function getSliderGeometry( position, orientation ) {
+	let safePosition = 50;
+	let numericPosition = NaN;
+	if ( typeof position === 'number' ) {
+		numericPosition = position;
+	} else if ( typeof position === 'string' && position.trim() !== '' ) {
+		numericPosition = Number( position );
+	}
+
+	if ( Number.isFinite( numericPosition ) ) {
+		safePosition = Math.min( 100, Math.max( 0, numericPosition ) );
+	}
+
+	if ( orientation === 'vertical' ) {
+		return {
+			clipPath: '',
+			line: { x1: 0, y1: safePosition, x2: 100, y2: safePosition },
+		};
+	}
+	if ( orientation === 'diagonal' ) {
+		return getDiagonalGeometry( safePosition );
+	}
+	return {
+		clipPath: '',
+		line: { x1: safePosition, y1: 0, x2: safePosition, y2: 100 },
+	};
+}
+
+/**
+ * Convert pointer coordinates into an orientation-specific slider value.
+ *
+ * @param {number}                                                          clientX     Pointer viewport X coordinate.
+ * @param {number}                                                          clientY     Pointer viewport Y coordinate.
+ * @param {{left: number, top: number, width: number, height: number}|null} rect
+ *                                                                                      Frame bounds.
+ * @param {'horizontal'|'vertical'|'diagonal'}                              orientation Slider orientation.
+ * @return {number|null} Slider percentage, or null when the frame cannot be measured.
+ */
+export function getPointerSliderValue( clientX, clientY, rect, orientation ) {
+	if ( ! rect || ! rect.width ) {
+		return null;
+	}
+
+	const x = ( clientX - rect.left ) / rect.width;
+	const y = rect.height ? ( clientY - rect.top ) / rect.height : 0;
+
+	if ( orientation === 'vertical' ) {
+		return y * 100;
+	}
+	if ( orientation === 'diagonal' ) {
+		return ( ( x + y ) / 2 ) * 100;
+	}
+	return x * 100;
+}

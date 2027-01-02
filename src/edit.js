@@ -21,7 +21,7 @@ import {
 	ToggleControl,
 } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
-import { getDiagonalGeometry } from './geometry';
+import { getSliderGeometry } from './geometry';
 
 const DEFAULTS = {
 	position: 50,
@@ -884,15 +884,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		objectFit: afterScale || 'cover',
 		objectPosition: `${ afterFocalLeft ?? 50 }% ${ afterFocalTop ?? 50 }%`,
 	};
-	const diagonalGeometry = getDiagonalGeometry( position );
-	let lineCoordinates;
-	if ( orientation === 'vertical' ) {
-		lineCoordinates = { x1: 0, y1: position, x2: 100, y2: position };
-	} else if ( orientation === 'diagonal' ) {
-		lineCoordinates = diagonalGeometry.line;
-	} else {
-		lineCoordinates = { x1: position, y1: 0, x2: position, y2: 100 };
-	}
+	const sliderGeometry = getSliderGeometry( position, orientation );
 
 	return (
 		<>
@@ -919,7 +911,7 @@ export default function Edit( { attributes, setAttributes } ) {
 						style={ {
 							...beforeImageStyle,
 							...( orientation === 'diagonal'
-								? { clipPath: diagonalGeometry.clipPath }
+								? { clipPath: sliderGeometry.clipPath }
 								: {} ),
 						} }
 					/>
@@ -946,7 +938,7 @@ export default function Edit( { attributes, setAttributes } ) {
 						aria-hidden="true"
 						focusable="false"
 					>
-						<line { ...lineCoordinates } />
+						<line { ...sliderGeometry.line } />
 					</svg>
 					<div className="ps-ba__handle" aria-hidden="true">
 						<span className="ps-ba__thumb">

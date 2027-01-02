@@ -39,4 +39,31 @@ final class ClampNumberTest extends TestCase {
 		$this->assertSame( 24.0, playfulsparkle_before_after_slider_clamp_number( 1, 24, 96, 44 ) );
 		$this->assertSame( 96.0, playfulsparkle_before_after_slider_clamp_number( 120, 24, 96, 44 ) );
 	}
+
+	/**
+	 * Verify positive IDs and allow-listed choices use explicit fallbacks.
+	 *
+	 * @return void
+	 */
+	public function test_normalizes_reusable_block_choices(): void {
+		$this->assertSame( 101, playfulsparkle_before_after_slider_positive_id( '101' ) );
+		$this->assertSame( 0, playfulsparkle_before_after_slider_positive_id( '-1' ) );
+		$this->assertSame( 'vertical', playfulsparkle_before_after_slider_sanitize_choice( 'vertical', array( 'horizontal', 'vertical' ), 'horizontal' ) );
+		$this->assertSame( 'horizontal', playfulsparkle_before_after_slider_sanitize_choice( 'diagonal', array( 'horizontal', 'vertical' ), 'horizontal' ) );
+		$this->assertTrue( playfulsparkle_before_after_slider_parse_boolean( 'yes', false ) );
+		$this->assertFalse( playfulsparkle_before_after_slider_parse_boolean( 'off', true ) );
+		$this->assertTrue( playfulsparkle_before_after_slider_parse_boolean( null, true ) );
+	}
+
+	/**
+	 * Verify aspect-ratio and CSS-number formatting remain compact and allow-listed.
+	 *
+	 * @return void
+	 */
+	public function test_formats_aspect_ratio_and_css_numbers(): void {
+		$this->assertSame( '16 / 9', playfulsparkle_before_after_slider_aspect_ratio_css( '16:9' ) );
+		$this->assertSame( '', playfulsparkle_before_after_slider_aspect_ratio_css( '21:9' ) );
+		$this->assertSame( '50', playfulsparkle_before_after_slider_format_number( 50 ) );
+		$this->assertSame( '33.25', playfulsparkle_before_after_slider_format_number( 33.2500 ) );
+	}
 }
